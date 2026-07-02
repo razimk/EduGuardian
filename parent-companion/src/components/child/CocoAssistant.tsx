@@ -31,6 +31,8 @@ export function CocoAssistant() {
   const inputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
+  const messagesRef = useRef(messages);
+  messagesRef.current = messages;
 
   const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -67,7 +69,8 @@ export function CocoAssistant() {
 
     try {
       const { cocoRespond } = await import("./cocoEngine");
-      const response = await cocoRespond(query.trim());
+      const history = messagesRef.current.slice(-10);
+      const response = await cocoRespond(query.trim(), history);
       setMessages((prev) => [...prev, { role: "coco", text: response.text }]);
       if (response.audioText) speak(response.audioText);
       else speak(response.text);

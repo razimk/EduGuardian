@@ -1,0 +1,60 @@
+import { ProactiveNotification } from "@/types";
+
+export const mockNotifications: ProactiveNotification[] = [
+  {
+    id: "n1",
+    type: "hydrate",
+    message: "Time to hydrate! Drink 500ml water before your next session. 💧",
+    time: "6:00 AM",
+    priority: "high",
+    dismissed: false,
+  },
+  {
+    id: "n2",
+    type: "stretch",
+    message: "Don't forget your warm-up! 10 min dynamic stretching prevents injuries. 🤸",
+    time: "6:15 AM",
+    priority: "high",
+    dismissed: false,
+  },
+  {
+    id: "n3",
+    type: "encouragement",
+    message: "Great energy today! Your sprint times are improving. Keep pushing! 🔥",
+    time: "6:45 AM",
+    priority: "medium",
+    dismissed: false,
+  },
+  {
+    id: "n4",
+    type: "protein",
+    message: "Post-training protein window is open! Have eggs or a shake within 30 min. 🥚",
+    time: "7:15 AM",
+    priority: "high",
+    dismissed: false,
+  },
+  {
+    id: "n5",
+    type: "competition",
+    message: "45 days until School Sports Day! Stay consistent with your training plan. 🎯",
+    time: "8:00 AM",
+    priority: "medium",
+    dismissed: false,
+  },
+  {
+    id: "n6",
+    type: "sleep",
+    message: "Wind down time! No screens — reading helps you recover better. 📖",
+    time: "9:00 PM",
+    priority: "high",
+    dismissed: false,
+  },
+  {
+    id: "n7",
+    type: "encouragement",
+    message: "Amazing week, champion! You've earned your rest day. See you tomorrow! 🌟",
+    time: "9:15 PM",
+    priority: "low",
+    dismissed: false,
+  },
+];

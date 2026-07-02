@@ -11,6 +11,18 @@ import { GreetingHeader } from "@/components/child/GreetingHeader";
 import { ClayCard } from "@/components/child/ClayCard";
 import { cn } from "@/lib/utils";
 import { StarIcon, SparkleIcon } from "@/components/icons";
+import { MorningBriefing } from "@/components/child/champion/MorningBriefing";
+import { CoachMemoryPanel } from "@/components/child/champion/CoachMemoryPanel";
+import { DecisionCard } from "@/components/child/champion/DecisionCard";
+import { AdaptivePlan } from "@/components/child/champion/AdaptivePlan";
+import { WeeklyReviewCard } from "@/components/child/champion/WeeklyReview";
+import { MonthlyReviewCard } from "@/components/child/champion/MonthlyReview";
+import { PerformancePredictionCard } from "@/components/child/champion/PerformancePrediction";
+import { SmartMissions } from "@/components/child/champion/SmartMissions";
+import { CoachTimeline } from "@/components/child/champion/CoachTimeline";
+import { GoalTreeCard } from "@/components/child/champion/GoalTree";
+import { AIInsightsCard } from "@/components/child/champion/AIInsights";
+import { ProactiveNotifications } from "@/components/child/champion/ProactiveNotifications";
 
 function TrophyIcon({ className }: { className?: string }) {
   return (
@@ -213,6 +225,11 @@ function ChampionContent() {
     <div className="mx-auto min-h-screen max-w-5xl bg-[#faf7f2] px-4 py-6 sm:px-8 sm:py-10">
       <GreetingHeader childName={name} subtitle={`Ready for today's ${sportLabel} training?`} className="mb-6" />
 
+      <ProactiveNotifications />
+
+      {/* Living Coach Briefing */}
+      <MorningBriefing />
+
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Left column — progress and missions */}
         <div className="flex flex-col gap-6 lg:col-span-2">
@@ -338,6 +355,27 @@ function ChampionContent() {
               View Full Routine
             </motion.button>
           </ClayCard>
+
+          {/* Living Coach: Adaptive Plan */}
+          <AdaptivePlan />
+
+          {/* Living Coach: Smart Missions */}
+          <SmartMissions />
+
+          {/* Living Coach: AI Insights */}
+          <AIInsightsCard />
+
+          {/* Living Coach: Weekly Review */}
+          <WeeklyReviewCard />
+
+          {/* Living Coach: Coach Timeline */}
+          <CoachTimeline />
+
+          {/* Living Coach: Goal Tree */}
+          <GoalTreeCard />
+
+          {/* Living Coach: Monthly Review */}
+          <MonthlyReviewCard />
         </div>
 
         {/* Right column — stats and achievements */}
@@ -435,6 +473,15 @@ function ChampionContent() {
           >
             👨‍👩‍👧 Parent Dashboard
           </button>
+
+          {/* Living Coach: Memory */}
+          <CoachMemoryPanel />
+
+          {/* Living Coach: Decisions */}
+          <DecisionCard />
+
+          {/* Living Coach: Performance Predictions */}
+          <PerformancePredictionCard />
         </div>
       </div>
     </div>

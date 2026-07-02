@@ -318,3 +318,143 @@ export interface CoachMessage {
   text: string;
   timestamp: string;
 }
+
+// ─── Living Coach Engine Types ─────────────────────────────────────────
+
+export type CoachPersonalityType = "friendly" | "champion" | "strict" | "teacher" | "motivational";
+
+export interface CoachMemory {
+  favoriteSport: string;
+  dreamGoal: string;
+  strength: string;
+  weakness: string;
+  preferredTrainingTime: string;
+  lastInjury: string;
+  currentFocus: string;
+  upcomingCompetition: string;
+  coachNotes: string;
+  currentMotivation: number;
+  lastConversationTopics: string[];
+  rememberedHealthIssues: string[];
+}
+
+export interface DailyBriefing {
+  date: string;
+  greeting: string;
+  yesterdaySummary: {
+    missionsCompleted: number;
+    missionsTotal: number;
+    recoveryScore: number;
+    sleepHours: number;
+  };
+  todayStrategy: string[];
+  competitionCountdown: number | null;
+  coachConfidence: number;
+  planAccepted: boolean;
+}
+
+export interface DecisionItem {
+  area: string;
+  decision: string;
+  status: "on_track" | "attention" | "critical";
+  confidence: number;
+  reason: string;
+}
+
+export interface CoachDecisions {
+  training: DecisionItem;
+  recovery: DecisionItem;
+  nutrition: DecisionItem;
+  hydration: DecisionItem;
+  mindset: DecisionItem;
+  competition: DecisionItem;
+}
+
+export interface PlanItem {
+  time: string;
+  label: string;
+  emoji: string;
+  duration: string;
+  priority: "high" | "medium" | "low";
+  reason: string;
+}
+
+export interface AdaptivePlan {
+  date: string;
+  title: string;
+  items: PlanItem[];
+}
+
+export interface WeeklyReview {
+  weekLabel: string;
+  training: number;
+  nutrition: number;
+  recovery: number;
+  consistency: number;
+  mindset: number;
+  achievements: number;
+  biggestImprovement: string;
+  needsAttention: string;
+  coachSummary: string;
+}
+
+export interface MonthlyReview {
+  monthLabel: string;
+  narrative: string;
+  improvements: string[];
+  declines: string[];
+  nextMonthFocus: string[];
+}
+
+export interface PerformancePrediction {
+  metric: string;
+  currentValue: string;
+  predictedValue: string;
+  estimatedWeeks: number;
+  confidence: number;
+}
+
+export interface GoalNode {
+  id: string;
+  title: string;
+  description: string;
+  type: "dream" | "national" | "state" | "district" | "current" | "daily";
+  emoji: string;
+  completed: boolean;
+  children?: GoalNode[];
+}
+
+export interface AIInsight {
+  area: string;
+  insight: string;
+  suggestion: string;
+  risk: "low" | "medium" | "high";
+  confidence: number;
+  trend: "up" | "down" | "stable";
+}
+
+export interface TimelineEvent {
+  day: string;
+  emoji: string;
+  description: string;
+  type: "positive" | "negative" | "neutral";
+}
+
+export interface ProactiveNotification {
+  id: string;
+  type: "hydrate" | "stretch" | "competition" | "sleep" | "protein" | "encouragement";
+  message: string;
+  time: string;
+  priority: "high" | "medium" | "low";
+  dismissed: boolean;
+}
+
+export interface SmartMission {
+  id: string;
+  title: string;
+  description: string;
+  emoji: string;
+  xp: number;
+  reason: string;
+  duration: string;
+}

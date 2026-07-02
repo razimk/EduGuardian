@@ -39,6 +39,8 @@ function CoachContent() {
   const [input, setInput] = useState("");
   const [showQuickActions, setShowQuickActions] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesRef = useRef(messages);
+  messagesRef.current = messages;
 
   useEffect(() => {
     if (initialMessages) setMessages(initialMessages);
@@ -49,7 +51,11 @@ function CoachContent() {
   }, [messages]);
 
   const coachMutation = useMutation({
-    mutationFn: (text: string) => sendCoachMessage((profile?.primarySport ?? "football") as Sport, text),
+    mutationFn: (text: string) => sendCoachMessage(
+      (profile?.primarySport ?? "football") as Sport,
+      text,
+      messagesRef.current.slice(-12)
+    ),
     onSuccess: (coachMsg) => {
       setMessages((prev) => [...prev, coachMsg]);
     },
