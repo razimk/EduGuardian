@@ -26,7 +26,15 @@ function getMood(rate: number): Mood {
 function getMoodData(mood: Mood, name: string) {
   switch (mood) {
     case 'celebration':
-      return { i };
+      return {
+        emoji: '🎉',
+        quote: `Perfect day, ${name}!`,
+        sub: 'All tasks completed — amazing work!',
+        gradient: 'from-sun-300 via-amber-200 to-sun-200',
+        glow: 'rgba(240,180,50,0.4)',
+        badge: 'All done',
+        badgeColor: 'bg-sun-500 text-paper',
+      };
     case 'happy':
       return {
         emoji: '😊',
