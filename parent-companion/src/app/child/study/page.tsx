@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@/lib/session";
 import { motion } from "framer-motion";
-import { fetchChildById, fetchReminders, updateReminder, sendNotification } from "@/lib/mockApi";
+import { fetchChildById, fetchReminders, updateReminder, sendNotification, logActivity } from "@/lib/mockApi";
 import { isOverdue } from "@/lib/utils";
 import { Reminder } from "@/types";
 import { ChildTaskCard } from "@/components/ChildTaskCard";
@@ -42,7 +42,10 @@ function StudyContent() {
   function handleComplete(r: Reminder) {
     const nextStatus = r.status === "completed" ? "pending" : "completed";
     updateMutation.mutate({ id: r.id, patch: { status: nextStatus } });
-    if (nextStatus === "completed") sendNotification({ ...r, status: nextStatus });
+    if (nextStatus === "completed") {
+      sendNotification({ ...r, status: nextStatus });
+      logActivity(r.childId, "study", `Completed ${r.subject ?? ""} — ${r.topic ?? r.title}`);
+    }
   }
 
   const mine = useMemo(

@@ -4,7 +4,6 @@ import {
   mockActivity,
   mockReminders,
   mockWeeklyPlan,
-  getMockSummary,
   getPassionData,
   mockPassions,
   mockAthleteProfile,
@@ -22,14 +21,16 @@ import {
   mockParentInsights,
 } from "@/data/mockData";
 import { ActivityItem, Child, ChildSummary, Parent, Reminder, WeeklyPlan, PassionDef, PassionData, AthleteProfile, AthleteStats, DailyMission, DailyRoutineItem, NutritionPlan, SleepData, LegendAthlete, Competition, Achievement, CoachMessage, Sport } from "@/types";
+import { DEMO_NOW } from "@/lib/utils";
 
 // Simulates network latency so loading states are visible in the demo.
 function delay<T>(value: T, ms = 350): Promise<T> {
   return new Promise((resolve) => setTimeout(() => resolve(value), ms));
 }
 
-// Working copy so create/update/delete persist for the session (resets on refresh).
+// Working copies so create/update/delete persist for the session (resets on refresh).
 let reminders: Reminder[] = [...mockReminders];
+let activityItems: ActivityItem[] = [...mockActivity];
 let weeklyPlan: WeeklyPlan = {
   ...mockWeeklyPlan,
   days: mockWeeklyPlan.days.map((d) => ({ ...d, items: [...d.items] })),
@@ -44,14 +45,64 @@ export async function fetchChildren(): Promise<Child[]> {
   return delay(mockChildren);
 }
 
-// Mirrors GET /children/{id}/summary
+// Mirrors GET /children/{id}/summary — computed from actual reminders & activity.
 export async function fetchChildSummary(childId: string): Promise<ChildSummary> {
-  return delay(getMockSummary(childId));
+  await delay(null, 300);
+  const childReminders = reminders.filter((r) => r.childId === childId);
+  const now = DEMO_NOW;
+
+  const meals = childReminders.filter((r) => r.type === "meal");
+  const supplements = childReminders.filter((r) => r.type === "supplement");
+  const studyTasks = childReminders.filter((r) => r.type === "study");
+  const appointments = childReminders.filter((r) => r.type === "appointment");
+
+  const upcoming = appointments
+    .filter((a) => a.status === "pending" && new Date(a.dueAt) > now)
+    .sort((a, b) => new Date(a.dueAt).getTime() - new Date(b.dueAt).getTime());
+
+  return {
+    childId,
+    date: now.toISOString().slice(0, 10),
+    meals: {
+      logged: meals.filter((r) => r.status === "completed").length,
+      target: meals.length,
+    },
+    supplements: {
+      taken: supplements.filter((r) => r.status === "completed").length,
+      scheduled: supplements.length,
+    },
+    nextAppointment: upcoming[0]
+      ? { title: upcoming[0].title, datetime: upcoming[0].dueAt }
+      : null,
+    pendingAssessments: childReminders.filter(
+      (r) => r.type === "assessment" && r.status === "pending"
+    ).length,
+    study: {
+      completed: studyTasks.filter((r) => r.status === "completed").length,
+      assigned: studyTasks.length,
+    },
+  };
 }
 
 // Mirrors GET /children/{id}/activity?range=
 export async function fetchActivity(childId: string): Promise<ActivityItem[]> {
-  return delay(mockActivity.filter((a) => a.childId === childId));
+  return delay(activityItems.filter((a) => a.childId === childId));
+}
+
+export async function logActivity(
+  childId: string,
+  kind: ActivityItem["kind"],
+  label: string
+): Promise<ActivityItem> {
+  const item: ActivityItem = {
+    id: `act_${Math.random().toString(36).slice(2, 9)}`,
+    childId,
+    kind,
+    label,
+    occurredAt: DEMO_NOW.toISOString(),
+  };
+  activityItems = [item, ...activityItems];
+  return delay(item, 150);
 }
 
 export async function fetchChildById(childId: string): Promise<Child | undefined> {
