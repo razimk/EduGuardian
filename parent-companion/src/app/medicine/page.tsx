@@ -8,6 +8,7 @@ import { RequireRole } from "@/components/RequireRole";
 import { MedicineIcon, TrashIcon } from "@/components/icons";
 import { fetchChildren, fetchParent, fetchReminders, createReminder, deleteReminder } from "@/lib/mockApi";
 import { cn } from "@/lib/utils";
+import { useTasks } from "@/hooks/useSharedStore";
 
 function MedicineContent() {
   const queryClient = useQueryClient();
@@ -28,7 +29,7 @@ function MedicineContent() {
     e.preventDefault();
     const validMedicines = medicines.filter(m => m.trim() !== "");
     if (!child || validMedicines.length === 0) return;
-    
+
     const extra = `Frequency: ${frequency}, Timing: ${timing}${notes.trim() ? '. ' + notes.trim() : ''}`;
     await Promise.all(validMedicines.map((med) =>
       createReminder({
@@ -77,103 +78,83 @@ function MedicineContent() {
               {medicines.map((med, index) => (
                 <div key={index} className="flex gap-2 items-center">
                   <input
-                    required={index === 0}
+                    type="text"
                     value={med}
                     onChange={(e) => {
-                      const newMeds = [...medicines];
-                      newMeds[index] = e.target.value;
-                      setMedicines(newMeds);
+                      const updated = [...medicines];
+                      updated[index] = e.target.value;
+                      setMedicines(updated);
                     }}
-                    placeholder="e.g. Amoxicillin 5ml"
-                    className="focus-ring w-full rounded-lg border border-sand-300 bg-white px-3.5 py-2.5 text-sm text-ink outline-none placeholder:text-stone-400"
+                    placeholder="e.g. Vitamin D3"
+                    className="focus-ring w-full rounded-full border border-sand-300 bg-white/50 px-4 py-2 text-sm text-ink placeholder-stone-400"
+                    required
                   />
-                  {medicines.length > 1 && (
+                  {medicines.length > 1 && editingId === null && (
                     <button
                       type="button"
-                      onClick={() => {
-                        setMedicines(medicines.filter((_, i) => i !== index));
-                      }}
-                      className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-stone-400 hover:bg-sand-100 hover:text-stone-600 transition-colors"
-                      aria-label="Remove medicine"
+                      onClick={() => setMedicines(medicines.filter((_, i) => i !== index))}
+                      className="text-stone-400 hover:text-red-500"
                     >
-                      <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" aria-hidden="true">
-                        <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
+                      ✕
                     </button>
                   )}
                 </div>
               ))}
+              {editingId === null && (
+                <button
+                  type="button"
+                  onClick={() => setMedicines([...medicines, ""])}
+                  className="mt-1 self-start text-xs font-semibold text-clay-600 hover:text-clay-700"
+                >
+                  + Add Medicine
+                </button>
+              )}
             </div>
-            <button
-              type="button"
-              onClick={() => setMedicines([...medicines, ""])}
-              className="mt-3 text-sm font-medium text-sage-600 transition-colors hover:text-sage-700"
-            >
-              + Add another medicine
-            </button>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-stone-500">
+                Frequency
+              </label>
+              <input
+                type="text"
+                value={frequency}
+                onChange={(e) => setFrequency(e.target.value)}
+                placeholder="e.g. Once daily, 2 times"
+                className="focus-ring w-full rounded-full border border-sand-300 bg-white/50 px-4 py-2 text-sm text-ink"
+                required
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-stone-500">
+                Timing
+              </label>
+              <input
+                type="text"
+                value={timing}
+                onChange={(e) => setTiming(e.target.value)}
+                placeholder="e.g. Before food, 8:00 AM"
+                className="focus-ring w-full rounded-full border border-sand-300 bg-white/50 px-4 py-2 text-sm text-ink"
+                required
+              />
+            </div>
           </div>
 
           <div>
             <label className="mb-1.5 block text-xs font-medium text-stone-500">
-              Frequency
-            </label>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {["1 time", "2 times", "3 times", "4 times"].map((opt) => (
-                <button
-                  type="button"
-                  key={opt}
-                  onClick={() => setFrequency(opt)}
-                  className={cn(
-                    "focus-ring rounded-lg border px-3 py-2 text-sm transition-colors",
-                    frequency === opt
-                      ? "border-sage-500 bg-sage-50 font-medium text-sage-700"
-                      : "border-sand-300 bg-white text-stone-500 hover:border-stone-400"
-                  )}
-                >
-                  {opt}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-stone-500">
-              Timing
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              {["Before food", "After food", "With food", "Any time"].map((opt) => (
-                <button
-                  type="button"
-                  key={opt}
-                  onClick={() => setTiming(opt)}
-                  className={cn(
-                    "focus-ring rounded-lg border px-3 py-2 text-sm transition-colors",
-                    timing === opt
-                      ? "border-clay-500 bg-clay-50 font-medium text-clay-700"
-                      : "border-sand-300 bg-white text-stone-500 hover:border-stone-400"
-                  )}
-                >
-                  {opt}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="notes" className="mb-1.5 block text-xs font-medium text-stone-500">
-              Special Instructions (Optional)
+              Notes
             </label>
             <textarea
-              id="notes"
-              rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="e.g. Take with a full glass of water"
-              className="focus-ring w-full rounded-lg border border-sand-300 bg-white px-3.5 py-2.5 text-sm text-ink outline-none placeholder:text-stone-400"
+              placeholder="e.g. Dissolve in water"
+              rows={3}
+              className="focus-ring w-full rounded-2xl border border-sand-300 bg-white/50 px-4 py-2.5 text-sm text-ink resize-none"
             />
           </div>
 
-          <div className="pt-2">
+          <div>
             <button
               type="submit"
               className="focus-ring w-full rounded-full bg-clay-500 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-clay-600"

@@ -61,6 +61,8 @@ export const TYPE_LABEL: Record<Reminder["type"], string> = {
   water: "Water",
   exercise: "Exercise",
   sleep: "Sleep",
+  custom: "Custom",
+  mission: "Mission",
 };
 
 export function isOverdue(r: Reminder, now: Date = DEMO_NOW) {

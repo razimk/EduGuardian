@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useSession } from "@/lib/session";
 import { motion } from "framer-motion";
 import { fetchChildById, fetchReminders, updateReminder, sendNotification, logActivity } from "@/lib/mockApi";
@@ -16,10 +16,10 @@ import { StatCard } from "@/components/child/StatCard";
 import { GreetingHeader } from "@/components/child/GreetingHeader";
 import { TutorIllustration } from "@/components/child/illustrations";
 import { WeeklyPlanSection } from "@/components/child/WeeklyPlanSection";
+import { useTasks } from "@/hooks/useSharedStore";
 
 function StudyContent() {
   const { session } = useSession();
-  const queryClient = useQueryClient();
   const childId = session?.childId;
 
   const { data: child } = useQuery({
@@ -28,16 +28,7 @@ function StudyContent() {
     enabled: !!childId,
   });
 
-  const { data: reminders, isLoading } = useQuery({
-    queryKey: ["reminders"],
-    queryFn: fetchReminders,
-  });
-
-  const updateMutation = useMutation({
-    mutationFn: ({ id, patch }: { id: string; patch: { status: "pending" | "completed" } }) =>
-      updateReminder(id, patch),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["reminders"] }),
-  });
+  const { tasks: reminders, isLoading, updateTask } = useTasks();
 
   function handleComplete(r: Reminder) {
     const nextStatus = r.status === "completed" ? "pending" : "completed";

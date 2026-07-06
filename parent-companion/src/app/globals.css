@@ -239,3 +239,293 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background-color: #8b8378;
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   CHILD SECTION — Claymorphism Theme
+   Child-brain-positive colors: warm amber, energetic purples,
+   calming greens, curious teals, creative fuchsia
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── Full viewport two-column layout ── */
+.child-layout {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--color-paper);
+  position: relative;
+}
+
+/* Mobile top bar — visible only on small screens */
+.child-mobile-bar {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1rem;
+  background: color-mix(in srgb, var(--color-paper) 95%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: 0 2px 14px rgba(45, 42, 38, 0.06);
+}
+
+/* ── Sidebar ── */
+.child-sidebar-desktop {
+  width: 260px;
+  flex-shrink: 0;
+  height: 100vh;
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(8px);
+  border-right: 1px solid var(--color-border);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subtle top-right shine orb */
+.child-sidebar-desktop::before {
+  content: "";
+  position: absolute;
+  top: -60px;
+  right: -40px;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(91, 122, 107, 0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+.child-sidebar-desktop::after {
+  content: "";
+  position: absolute;
+  bottom: 80px;
+  left: -60px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(200, 116, 92, 0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.child-sidebar-mobile {
+  background: var(--color-paper);
+  border-right: 1px solid var(--color-border);
+  box-shadow: 4px 0 24px rgba(45, 42, 38, 0.12);
+}
+
+/* Profile card inside sidebar */
+.child-sidebar-profile {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  padding: 14px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(45, 42, 38, 0.08), 0 -4px 12px rgba(255, 255, 255, 0.7);
+}
+
+/* Avatar circle */
+.child-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #5B7A6B, #4A6657);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 18px;
+  color: white;
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(91, 122, 107, 0.4), inset 0 1px 0 rgba(255,255,255,0.25);
+  border: 2px solid rgba(255, 255, 255, 0.6);
+}
+
+/* Active nav pill highlight */
+.child-nav-active {
+  background: #EEF2EF !important;
+}
+
+/* ── Main content area ── */
+.child-main {
+  flex: 1;
+  height: 100vh;
+  overflow-y: auto;
+  background: transparent;
+}
+
+.child-main::-webkit-scrollbar {
+  width: 6px;
+}
+.child-main::-webkit-scrollbar-thumb {
+  background-color: var(--color-border);
+  border-radius: 10px;
+}
+
+/* ── Dashboard home content ── */
+.child-dashboard-home {
+  padding: 2rem 1.75rem 3rem;
+  max-width: 900px;
+}
+
+/* ── Hero welcome banner ── */
+.child-hero-banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  background: linear-gradient(135deg, #5B7A6B 0%, #4A6657 45%, #C8745C 100%);
+  padding: 1.75rem 2rem;
+  margin-bottom: 2rem;
+  box-shadow:
+    0 12px 40px rgba(45, 42, 38, 0.12),
+    0 -6px 20px rgba(255, 255, 255, 0.6),
+    inset 0 -4px 12px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Decorative blobs in hero */
+.child-hero-blob {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(32px);
+}
+.child-hero-blob-1 {
+  top: -40px;
+  right: -30px;
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, transparent 70%);
+}
+.child-hero-blob-2 {
+  bottom: -50px;
+  left: 30%;
+  width: 180px;
+  height: 180px;
+  background: radial-gradient(circle, rgba(200, 116, 92, 0.35) 0%, transparent 70%);
+}
+
+/* Stat pills inside hero */
+.child-hero-stat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 16px;
+  padding: 8px 14px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255,255,255,0.4);
+}
+
+/* ── Section cards grid ── */
+.child-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+/* Individual section card — parent-style clay */
+.child-section-card {
+  position: relative;
+  border-radius: 20px;
+  padding: 1.25rem;
+  text-align: left;
+  border: 1px solid var(--color-border);
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow:
+    0 8px 24px rgba(45, 42, 38, 0.08),
+    0 -4px 12px rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  background-color: rgba(255, 255, 255, 0.7);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.child-section-card::before {
+  content: "";
+  position: absolute;
+  top: -24px;
+  right: -24px;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  filter: blur(16px);
+  pointer-events: none;
+}
+
+.child-section-card:hover {
+  background-color: rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 12px 36px rgba(45, 42, 38, 0.1),
+    0 -4px 16px rgba(255, 255, 255, 0.8);
+  transform: translateY(-2px);
+}
+.child-section-card:active {
+  transform: translateY(0px) scale(0.98);
+}
+
+/* Icon wrapper in section cards */
+.child-card-icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07), inset 0 1px 0 rgba(255,255,255,1);
+}
+
+/* ── Responsive: mobile ── */
+@media (max-width: 1023px) {
+  .child-layout {
+    flex-direction: column;
+  }
+
+  .child-mobile-bar {
+    display: flex;
+  }
+
+  .child-sidebar-desktop {
+    display: none;
+  }
+
+  .child-main {
+    height: calc(100vh - 56px);
+    margin-top: 56px;
+  }
+
+  .child-dashboard-home {
+    padding: 1.25rem 1rem 3rem;
+  }
+
+  .child-hero-banner {
+    padding: 1.25rem 1.25rem;
+    border-radius: 20px;
+  }
+
+  .child-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .child-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Sub-page backgrounds inside child layout panel — let gradient show through */
+.child-main .bg-\[#faf7f2\] {
+  background-color: transparent !important;
+}
+
+/* Make sub-page containers fill the panel height cleanly */
+.child-main [class*="min-h-screen"] {
+  min-height: unset;
+}

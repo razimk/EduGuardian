@@ -1,6 +1,6 @@
-import { AIInsight } from "@/types";
+import { CoachInsight } from "@/types";
 
-export const mockInsights: AIInsight[] = [
+export const mockInsights: CoachInsight[] = [
   {
     area: "Endurance",
     insight: "Your endurance improved by 9% this month — consistent running drills are working.",

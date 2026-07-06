@@ -15,11 +15,8 @@ import {
   AssignIcon,
 } from "@/components/icons";
 import {
-  fetchChildSummary,
   fetchChildren,
   fetchParent,
-  fetchReminders,
-  fetchActivity,
 } from "@/lib/mockApi";
 import { isOverdue, cn } from "@/lib/utils";
 
@@ -57,27 +54,16 @@ function CardsSkeleton() {
   );
 }
 
+import { useTasks, useActivity, useChildProgress } from "@/hooks/useSharedStore";
+
 function DashboardContent() {
   const { data: parent } = useQuery({ queryKey: ["parent"], queryFn: fetchParent });
   const { data: children } = useQuery({ queryKey: ["children"], queryFn: fetchChildren });
   const child = children?.[0];
 
-  const { data: summary, isLoading: summaryLoading } = useQuery({
-    queryKey: ["summary", child?.id],
-    queryFn: () => fetchChildSummary(child!.id),
-    enabled: !!child,
-  });
-
-  const { data: reminders } = useQuery({
-    queryKey: ["reminders"],
-    queryFn: fetchReminders,
-  });
-
-  const { data: activity } = useQuery({
-    queryKey: ["activity", child?.id],
-    queryFn: () => fetchActivity(child!.id),
-    enabled: !!child,
-  });
+  const { summary, isLoading: summaryLoading } = useChildProgress();
+  const { tasks: reminders } = useTasks();
+  const { activity } = useActivity();
 
   const overdue = useMemo(
     () => (reminders ?? []).filter((r) => isOverdue(r)),

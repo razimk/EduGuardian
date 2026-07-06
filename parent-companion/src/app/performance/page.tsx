@@ -226,8 +226,8 @@ function PerformanceContent() {
         : '—',
       rate: summary
         ? Math.round(
-            (summary.supplements.taken / summary.supplements.scheduled) * 100
-          )
+          (summary.supplements.taken / summary.supplements.scheduled) * 100
+        )
         : 0,
       color: 'text-clay-600',
       bg: 'bg-clay-50',

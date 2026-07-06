@@ -34,7 +34,8 @@ export class LivingCoachService {
   }
 
   async getNotifications(): Promise<ProactiveNotification[]> {
-    return mockNotifications;
+    const { notifications } = await import("@/lib/mockApi");
+    return notifications;
   }
 
   async dismissNotification(id: string): Promise<void> {

@@ -6,7 +6,9 @@ export type ReminderType =
   | "study"
   | "water"
   | "exercise"
-  | "sleep";
+  | "sleep"
+  | "custom"
+  | "mission";
 export type ReminderRepeat = "none" | "daily" | "weekly";
 export type ReminderStatus = "pending" | "completed";
 
@@ -30,6 +32,18 @@ export interface Reminder {
   notes?: string;
   subject?: Subject; // only set when type === "study"
   topic?: string; // only set when type === "study", e.g. "Fractions"
+  
+  // Shared Task Model additions
+  description?: string;
+  category?: string;
+  assignedBy?: string;
+  assignedTo?: string;
+  createdAt?: string;
+  dueDate?: string;
+  priority?: "low" | "medium" | "high";
+  completedAt?: string;
+  starsReward?: number;
+  progress?: number;
 }
 
 export interface Child {
@@ -171,6 +185,42 @@ export interface AIInsight {
   type: AIInsightType;
   title: string;
   description: string;
+}
+
+export type TaskStatus = "pending" | "completed";
+export type TaskPriority = "low" | "medium" | "high";
+export type TaskCategory = "meal" | "supplement" | "appointment" | "assessment" | "study" | "water" | "exercise" | "sleep" | "medicine" | "mission";
+
+export interface Task {
+  id: string;
+  title: string;
+  description?: string;
+  category: TaskCategory;
+  assignedBy: string;
+  assignedTo: string;
+  createdAt: string;
+  dueDate: string;
+  priority: TaskPriority;
+  status: TaskStatus;
+  completedAt?: string;
+  starsReward: number;
+  progress: number;
+  notes?: string;
+  // Study-specific
+  subject?: Subject;
+  topic?: string;
+  // Medicine-specific  
+  frequency?: string;
+  timing?: string;
+}
+
+export interface NotificationEvent {
+  id: string;
+  type: "task_assigned" | "task_updated" | "task_due_soon" | "task_overdue" | "child_completed" | "child_earned_stars";
+  message: string;
+  timestamp: string;
+  read: boolean;
+  taskId?: string;
 }
 
 // ─── Champion Journey Types ────────────────────────────────────────────
@@ -424,7 +474,7 @@ export interface GoalNode {
   children?: GoalNode[];
 }
 
-export interface AIInsight {
+export interface CoachInsight {
   area: string;
   insight: string;
   suggestion: string;

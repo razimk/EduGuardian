@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useSession } from "@/lib/session";
 import { motion } from "framer-motion";
-import { fetchChildById, fetchReminders, updateReminder, sendNotification } from "@/lib/mockApi";
+import { fetchChildById } from "@/lib/mockApi";
 import { isOverdue } from "@/lib/utils";
 import { Reminder } from "@/types";
 import { ChildTaskCard } from "@/components/ChildTaskCard";
@@ -15,6 +15,7 @@ import { ClayCard } from "@/components/child/ClayCard";
 import { StatCard } from "@/components/child/StatCard";
 import { GreetingHeader } from "@/components/child/GreetingHeader";
 import { AthleteIllustration } from "@/components/child/illustrations";
+import { useTasks } from "@/hooks/useSharedStore";
 
 const WORKOUT_TIPS = [
   { title: "Warm-up", desc: "5 min jumping jacks or light jog", emoji: "\u{1F525}" },
@@ -25,7 +26,6 @@ const WORKOUT_TIPS = [
 
 function AthleticsContent() {
   const { session } = useSession();
-  const queryClient = useQueryClient();
   const childId = session?.childId;
 
   const { data: child } = useQuery({
@@ -34,21 +34,11 @@ function AthleticsContent() {
     enabled: !!childId,
   });
 
-  const { data: reminders, isLoading } = useQuery({
-    queryKey: ["reminders"],
-    queryFn: fetchReminders,
-  });
-
-  const updateMutation = useMutation({
-    mutationFn: ({ id, patch }: { id: string; patch: { status: "pending" | "completed" } }) =>
-      updateReminder(id, patch),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["reminders"] }),
-  });
+  const { tasks: reminders, isLoading, updateTask } = useTasks();
 
   function handleComplete(r: Reminder) {
     const nextStatus = r.status === "completed" ? "pending" : "completed";
-    updateMutation.mutate({ id: r.id, patch: { status: nextStatus } });
-    if (nextStatus === "completed") sendNotification({ ...r, status: nextStatus });
+    updateTask({ id: r.id, patch: { status: nextStatus } });
   }
 
   const mine = useMemo(

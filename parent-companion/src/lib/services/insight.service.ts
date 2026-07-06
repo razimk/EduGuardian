@@ -1,8 +1,8 @@
-import { AIInsight } from "@/types";
+import { CoachInsight } from "@/types";
 import { mockInsights } from "@/data/mock/insights";
 
 export class InsightService {
-  async getInsights(): Promise<AIInsight[]> {
+  async getInsights(): Promise<CoachInsight[]> {
     return mockInsights;
   }
 }

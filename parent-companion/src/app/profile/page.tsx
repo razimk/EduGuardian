@@ -7,7 +7,6 @@ import { RequireRole } from "@/components/RequireRole";
 import {
   fetchParent,
   fetchChildren,
-  fetchReminders,
 } from "@/lib/mockApi";
 import { cn } from "@/lib/utils";
 
@@ -76,10 +75,10 @@ function ProfileContent() {
 
   const linkedDate = children?.[0]?.linkedAt
     ? new Date(children[0].linkedAt).toLocaleDateString("en-US", {
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-      })
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    })
     : null;
 
   const joinDate = "January 2026";
@@ -320,7 +319,7 @@ function ProfileContent() {
               )}
             </div>
 
-            
+
           </div>
         </div>
       </div>

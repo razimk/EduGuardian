@@ -23,6 +23,8 @@ const TYPE_DOT: Record<Reminder["type"], string> = {
   water: "bg-sky-500",
   exercise: "bg-lime-500",
   sleep: "bg-violet-500",
+  custom: "bg-amber-500",
+  mission: "bg-indigo-500",
 };
 
 export function DayRhythm({ reminders }: { reminders: Reminder[] }) {

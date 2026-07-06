@@ -14,6 +14,8 @@ const TYPE_BG: Record<Reminder["type"], string> = {
   water: "bg-sky-50",
   exercise: "bg-lime-50",
   sleep: "bg-violet-50",
+  custom: "bg-amber-50",
+  mission: "bg-indigo-50",
 };
 
 const TYPE_FG: Record<Reminder["type"], string> = {
@@ -25,6 +27,8 @@ const TYPE_FG: Record<Reminder["type"], string> = {
   water: "text-sky-700",
   exercise: "text-lime-700",
   sleep: "text-violet-700",
+  custom: "text-amber-700",
+  mission: "text-indigo-700",
 };
 
 export function ChildTaskCard({
