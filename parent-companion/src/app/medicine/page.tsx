@@ -8,42 +8,71 @@ import { RequireRole } from "@/components/RequireRole";
 import { MedicineIcon, EditIcon, TrashIcon } from "@/components/icons";
 import { fetchChildren, fetchParent } from "@/lib/mockApi";
 import { cn } from "@/lib/utils";
+import { useTasks } from "@/hooks/useSharedStore";
 
 function MedicineContent() {
   const { data: parent } = useQuery({ queryKey: ["parent"], queryFn: fetchParent });
   const { data: children } = useQuery({ queryKey: ["children"], queryFn: fetchChildren });
   const child = children?.[0];
 
+  const { tasks, createTask, updateTask, deleteTask } = useTasks();
+
   const [medicines, setMedicines] = useState([""]);
   const [frequency, setFrequency] = useState("3 times");
   const [timing, setTiming] = useState("After food");
   const [notes, setNotes] = useState("");
   const [confirmed, setConfirmed] = useState(false);
-  const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
-  // In a real app we'd save this to a backend. For the mock we just show a success state.
-  const [assignedSchedules, setAssignedSchedules] = useState<{
-    medicines: string[];
-    frequency: string;
-    timing: string;
-    notes: string;
-  }[]>([]);
+  // Read and serialize supplement tasks as assigned medicine schedules
+  const assignedSchedules = tasks
+    .filter((t) => t.type === "supplement" && t.childId === child?.id)
+    .map((t) => {
+      let freq = "3 times";
+      let timeVal = "After food";
+      let noteVal = t.notes || "";
+      if (t.notes && t.notes.includes(" | ")) {
+        const parts = t.notes.split(" | ");
+        freq = parts[0] || freq;
+        timeVal = parts[1] || timeVal;
+        noteVal = parts.slice(2).join(" | ") || "";
+      }
+      return {
+        id: t.id,
+        medicines: [t.title],
+        frequency: freq,
+        timing: timeVal,
+        notes: noteVal,
+      };
+    });
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const validMedicines = medicines.filter(m => m.trim() !== "");
     if (!child || validMedicines.length === 0) return;
     
-    if (editingIndex !== null) {
-      const updated = [...assignedSchedules];
-      updated[editingIndex] = { medicines: validMedicines, frequency, timing, notes: notes.trim() };
-      setAssignedSchedules(updated);
-      setEditingIndex(null);
+    const serializedNotes = `${frequency} | ${timing} | ${notes.trim()}`;
+
+    if (editingId !== null) {
+      updateTask({
+        id: editingId,
+        patch: {
+          title: validMedicines[0],
+          notes: serializedNotes,
+        },
+      });
+      setEditingId(null);
     } else {
-      setAssignedSchedules([
-        ...assignedSchedules, 
-        { medicines: validMedicines, frequency, timing, notes: notes.trim() }
-      ]);
+      for (const med of validMedicines) {
+        createTask({
+          childId: child.id,
+          title: med,
+          type: "supplement",
+          dueAt: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(),
+          repeat: "daily",
+          notes: serializedNotes,
+        });
+      }
     }
     
     setConfirmed(true);
@@ -54,26 +83,25 @@ function MedicineContent() {
     setTimeout(() => setConfirmed(false), 2500);
   }
 
-  function handleEdit(index: number) {
-    const sched = assignedSchedules[index];
+  function handleEdit(id: string) {
+    const sched = assignedSchedules.find(s => s.id === id);
+    if (!sched) return;
     setMedicines(sched.medicines);
     setFrequency(sched.frequency);
     setTiming(sched.timing);
     setNotes(sched.notes || "");
-    setEditingIndex(index);
+    setEditingId(id);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function handleDelete(index: number) {
-    setAssignedSchedules(assignedSchedules.filter((_, i) => i !== index));
-    if (editingIndex === index) {
-      setEditingIndex(null);
+  function handleDelete(id: string) {
+    deleteTask(id);
+    if (editingId === id) {
+      setEditingId(null);
       setMedicines([""]);
       setFrequency("3 times");
       setTiming("After food");
       setNotes("");
-    } else if (editingIndex !== null && index < editingIndex) {
-      setEditingIndex(editingIndex - 1);
     }
   }
 
@@ -99,112 +127,92 @@ function MedicineContent() {
               {medicines.map((med, index) => (
                 <div key={index} className="flex gap-2 items-center">
                   <input
-                    required={index === 0}
+                    type="text"
                     value={med}
                     onChange={(e) => {
-                      const newMeds = [...medicines];
-                      newMeds[index] = e.target.value;
-                      setMedicines(newMeds);
+                      const updated = [...medicines];
+                      updated[index] = e.target.value;
+                      setMedicines(updated);
                     }}
-                    placeholder="e.g. Amoxicillin 5ml"
-                    className="focus-ring w-full rounded-lg border border-sand-300 bg-white px-3.5 py-2.5 text-sm text-ink outline-none placeholder:text-stone-400"
+                    placeholder="e.g. Vitamin D3"
+                    className="focus-ring w-full rounded-full border border-sand-300 bg-white/50 px-4 py-2 text-sm text-ink placeholder-stone-400"
+                    required
                   />
-                  {medicines.length > 1 && (
+                  {medicines.length > 1 && editingId === null && (
                     <button
                       type="button"
-                      onClick={() => {
-                        setMedicines(medicines.filter((_, i) => i !== index));
-                      }}
-                      className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-stone-400 hover:bg-sand-100 hover:text-stone-600 transition-colors"
-                      aria-label="Remove medicine"
+                      onClick={() => setMedicines(medicines.filter((_, i) => i !== index))}
+                      className="text-stone-400 hover:text-red-500"
                     >
-                      <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" aria-hidden="true">
-                        <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
+                      ✕
                     </button>
                   )}
                 </div>
               ))}
+              {editingId === null && (
+                <button
+                  type="button"
+                  onClick={() => setMedicines([...medicines, ""])}
+                  className="mt-1 self-start text-xs font-semibold text-clay-600 hover:text-clay-700"
+                >
+                  + Add Medicine
+                </button>
+              )}
             </div>
-            <button
-              type="button"
-              onClick={() => setMedicines([...medicines, ""])}
-              className="mt-3 text-sm font-medium text-sage-600 transition-colors hover:text-sage-700"
-            >
-              + Add another medicine
-            </button>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-stone-500">
+                Frequency
+              </label>
+              <input
+                type="text"
+                value={frequency}
+                onChange={(e) => setFrequency(e.target.value)}
+                placeholder="e.g. Once daily, 2 times"
+                className="focus-ring w-full rounded-full border border-sand-300 bg-white/50 px-4 py-2 text-sm text-ink"
+                required
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-stone-500">
+                Timing
+              </label>
+              <input
+                type="text"
+                value={timing}
+                onChange={(e) => setTiming(e.target.value)}
+                placeholder="e.g. Before food, 8:00 AM"
+                className="focus-ring w-full rounded-full border border-sand-300 bg-white/50 px-4 py-2 text-sm text-ink"
+                required
+              />
+            </div>
           </div>
 
           <div>
             <label className="mb-1.5 block text-xs font-medium text-stone-500">
-              Frequency
-            </label>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {["1 time", "2 times", "3 times", "4 times"].map((opt) => (
-                <button
-                  type="button"
-                  key={opt}
-                  onClick={() => setFrequency(opt)}
-                  className={cn(
-                    "focus-ring rounded-lg border px-3 py-2 text-sm transition-colors",
-                    frequency === opt
-                      ? "border-sage-500 bg-sage-50 font-medium text-sage-700"
-                      : "border-sand-300 bg-white text-stone-500 hover:border-stone-400"
-                  )}
-                >
-                  {opt}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-stone-500">
-              Timing
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              {["Before food", "After food", "With food", "Any time"].map((opt) => (
-                <button
-                  type="button"
-                  key={opt}
-                  onClick={() => setTiming(opt)}
-                  className={cn(
-                    "focus-ring rounded-lg border px-3 py-2 text-sm transition-colors",
-                    timing === opt
-                      ? "border-clay-500 bg-clay-50 font-medium text-clay-700"
-                      : "border-sand-300 bg-white text-stone-500 hover:border-stone-400"
-                  )}
-                >
-                  {opt}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="notes" className="mb-1.5 block text-xs font-medium text-stone-500">
-              Special Instructions (Optional)
+              Notes
             </label>
             <textarea
-              id="notes"
-              rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="e.g. Take with a full glass of water"
-              className="focus-ring w-full rounded-lg border border-sand-300 bg-white px-3.5 py-2.5 text-sm text-ink outline-none placeholder:text-stone-400"
+              placeholder="e.g. Dissolve in water"
+              rows={3}
+              className="focus-ring w-full rounded-2xl border border-sand-300 bg-white/50 px-4 py-2.5 text-sm text-ink resize-none"
             />
           </div>
 
-          <div className="pt-2">
+          <div>
             <button
               type="submit"
               className="focus-ring w-full rounded-full bg-clay-500 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-clay-600"
             >
-              {editingIndex !== null ? "Save Changes" : "Save Schedule"}
+              {editingId !== null ? "Save Changes" : "Save Schedule"}
             </button>
             {confirmed && (
               <p className="mt-2 text-center text-sm text-sage-700">
-                {editingIndex !== null ? "Schedule updated." : "Schedule saved successfully."}
+                {editingId !== null ? "Schedule updated." : "Schedule saved successfully."}
               </p>
             )}
           </div>
@@ -218,9 +226,9 @@ function MedicineContent() {
             <p className="text-sm text-stone-400">No schedules assigned yet.</p>
           ) : (
             <ul className="flex flex-col gap-3">
-              {assignedSchedules.map((schedule, idx) => (
+              {assignedSchedules.map((schedule) => (
                 <li
-                  key={idx}
+                  key={schedule.id}
                   className="flex items-start gap-4 rounded-lg border border-sand-300 bg-white px-4 py-3.5"
                 >
                   <span className="mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-clay-50 text-clay-700">
@@ -251,7 +259,7 @@ function MedicineContent() {
                   <div className="flex flex-col gap-1 sm:flex-row sm:items-center">
                     <button
                       type="button"
-                      onClick={() => handleEdit(idx)}
+                      onClick={() => handleEdit(schedule.id)}
                       className="focus-ring flex h-8 w-8 items-center justify-center rounded-full text-stone-400 hover:bg-sand-100 hover:text-stone-600 transition-colors"
                       title="Edit"
                     >
@@ -259,7 +267,7 @@ function MedicineContent() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleDelete(idx)}
+                      onClick={() => handleDelete(schedule.id)}
                       className="focus-ring flex h-8 w-8 items-center justify-center rounded-full text-stone-400 hover:bg-red-50 hover:text-red-500 transition-colors"
                       title="Delete"
                     >

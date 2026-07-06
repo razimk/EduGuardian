@@ -160,6 +160,8 @@ export const TYPE_ICON: Record<ReminderType, (p: IconProps) => JSX.Element> = {
   water: WaterIcon,
   exercise: ExerciseIcon,
   sleep: SleepIcon,
+  custom: PuzzleIcon,
+  mission: BadgeIcon,
 };
 
 export function CheckIcon({ className }: IconProps) {

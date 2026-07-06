@@ -13,6 +13,8 @@ const TYPE_TINT: Record<Reminder["type"], string> = {
   water: "bg-sky-50 text-sky-700",
   exercise: "bg-lime-50 text-lime-700",
   sleep: "bg-violet-50 text-violet-700",
+  custom: "bg-amber-50 text-amber-700",
+  mission: "bg-indigo-50 text-indigo-700",
 };
 
 export function ReminderCard({

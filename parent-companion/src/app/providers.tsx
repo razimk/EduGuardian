@@ -5,6 +5,13 @@ import { useState } from "react";
 import { SessionProvider } from "@/lib/session";
 import { ThemeProvider } from "@/lib/theme";
 
+import { useRealTimeSync } from "@/hooks/useRealTimeSync";
+
+function SyncContainer({ children }: { children: React.ReactNode }) {
+  useRealTimeSync();
+  return <>{children}</>;
+}
+
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
     () =>
@@ -21,7 +28,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <SessionProvider>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <SyncContainer>{children}</SyncContainer>
+        </ThemeProvider>
       </SessionProvider>
     </QueryClientProvider>
   );

@@ -6,14 +6,14 @@ import { RequireRole } from "@/components/RequireRole";
 import {
   fetchParent,
   fetchChildren,
-  fetchReminders,
 } from "@/lib/mockApi";
 import { cn } from "@/lib/utils";
+import { useTasks } from "@/hooks/useSharedStore";
 
 function ProfileContent() {
   const { data: parent } = useQuery({ queryKey: ["parent"], queryFn: fetchParent });
   const { data: children } = useQuery({ queryKey: ["children"], queryFn: fetchChildren });
-  const { data: reminders } = useQuery({ queryKey: ["reminders"], queryFn: fetchReminders });
+  const { tasks: reminders } = useTasks();
 
   const completedCount = (reminders ?? []).filter((r) => r.status === "completed").length;
   const totalCount = (reminders ?? []).length;

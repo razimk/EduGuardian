@@ -1,11 +1,15 @@
 # Parent Companion — frontend (mock data) build
 
+> [!NOTE]
+> Detailed system documentation explaining every component, file structure, styling system, and service can be found in the [Detailed Readme Folder](file:///c:/Users/hp/Edu/Task/parent-companion/readme/README.md).
+
 A frontend-only preview of the GenExcel Parent Companion web app, with two
 distinct interfaces sharing one app: a **parent dashboard** for monitoring
 and assigning tasks, and a **child view** for completing them. All data is
 mocked in `src/data/mockData.ts` and served through `src/lib/mockApi.ts`, an
 in-memory layer that simulates network delay so the app behaves like a
 connected product without a real database or backend.
+
 
 ## Two roles, one login screen
 

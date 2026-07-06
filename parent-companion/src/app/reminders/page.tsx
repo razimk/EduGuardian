@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { AppShell } from "@/components/AppShell";
 import { PageHeader } from "@/components/PageHeader";
 import { ReminderCard } from "@/components/ReminderCard";
@@ -9,16 +9,12 @@ import { ReminderForm, ReminderFormValues } from "@/components/ReminderForm";
 import { PlusIcon } from "@/components/icons";
 import { RequireRole } from "@/components/RequireRole";
 import {
-  createReminder,
-  deleteReminder,
   fetchChildren,
   fetchParent,
-  fetchReminders,
-  sendNotification,
-  updateReminder,
 } from "@/lib/mockApi";
 import { Reminder } from "@/types";
 import { bucketReminder, cn, ReminderTab } from "@/lib/utils";
+import { useTasks } from "@/hooks/useSharedStore";
 
 const TABS: { value: ReminderTab; label: string }[] = [
   { value: "today", label: "Today" },
@@ -36,35 +32,11 @@ function RemindersContent() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Reminder | undefined>(undefined);
 
-  const queryClient = useQueryClient();
   const { data: parent } = useQuery({ queryKey: ["parent"], queryFn: fetchParent });
   const { data: children } = useQuery({ queryKey: ["children"], queryFn: fetchChildren });
   const child = children?.[0];
 
-  const { data: reminders, isLoading } = useQuery({
-    queryKey: ["reminders"],
-    queryFn: fetchReminders,
-  });
-
-  function invalidate() {
-    queryClient.invalidateQueries({ queryKey: ["reminders"] });
-  }
-
-  const createMutation = useMutation({
-    mutationFn: createReminder,
-    onSuccess: invalidate,
-  });
-
-  const updateMutation = useMutation({
-    mutationFn: ({ id, patch }: { id: string; patch: Partial<Reminder> }) =>
-      updateReminder(id, patch),
-    onSuccess: invalidate,
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: deleteReminder,
-    onSuccess: invalidate,
-  });
+  const { tasks: reminders, isLoading, createTask, updateTask, deleteTask } = useTasks();
 
   const grouped = useMemo(() => {
     const buckets: Record<ReminderTab, Reminder[]> = {
@@ -96,7 +68,7 @@ function RemindersContent() {
     if (!child) return;
     const isStudy = values.type === "study";
     if (editing) {
-      updateMutation.mutate({
+      updateTask({
         id: editing.id,
         patch: {
           title: values.title,
@@ -109,7 +81,7 @@ function RemindersContent() {
         },
       });
     } else {
-      createMutation.mutate({
+      createTask({
         childId: child.id,
         title: values.title,
         type: values.type,
@@ -125,14 +97,11 @@ function RemindersContent() {
 
   function handleToggleComplete(r: Reminder) {
     const nextStatus = r.status === "completed" ? "pending" : "completed";
-    updateMutation.mutate({ id: r.id, patch: { status: nextStatus } });
-    if (nextStatus === "completed") {
-      sendNotification({ ...r, status: nextStatus });
-    }
+    updateTask({ id: r.id, patch: { status: nextStatus } });
   }
 
   function handleDelete(r: Reminder) {
-    deleteMutation.mutate(r.id);
+    deleteTask(r.id);
   }
 
   const activeList = grouped[tab];

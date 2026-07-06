@@ -20,19 +20,130 @@ import {
   mockWeeklyImprovements,
   mockParentInsights,
 } from "@/data/mockData";
-import { ActivityItem, Child, ChildSummary, Parent, Reminder, WeeklyPlan, PassionDef, PassionData, AthleteProfile, AthleteStats, DailyMission, DailyRoutineItem, NutritionPlan, SleepData, LegendAthlete, Competition, Achievement, CoachMessage, Sport } from "@/types";
+import { mockNotifications } from "@/data/mock/notifications";
+import { ActivityItem, Child, ChildSummary, Parent, Reminder, WeeklyPlan, PassionDef, PassionData, AthleteProfile, AthleteStats, DailyMission, DailyRoutineItem, NutritionPlan, SleepData, LegendAthlete, Competition, Achievement, CoachMessage, Sport, ProactiveNotification, ReminderType } from "@/types";
 
 // Simulates network latency so loading states are visible in the demo.
 function delay<T>(value: T, ms = 350): Promise<T> {
   return new Promise((resolve) => setTimeout(() => resolve(value), ms));
 }
 
-// Working copy so create/update/delete persist for the session (resets on refresh).
-let reminders: Reminder[] = [...mockReminders];
-let weeklyPlan: WeeklyPlan = {
+// Subscription support for real-time synchronization
+type Listener = () => void;
+const listeners = new Set<Listener>();
+
+export function subscribe(listener: Listener) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+export function notify() {
+  listeners.forEach((listener) => {
+    try {
+      listener();
+    } catch (err) {
+      console.error("Listener error:", err);
+    }
+  });
+}
+
+// ─── localStorage persistence (cross-tab shared state) ──────────────
+
+const STORAGE_PREFIX = "parent-companion:";
+const SK = {
+  reminders: `${STORAGE_PREFIX}reminders`,
+  activity: `${STORAGE_PREFIX}activity`,
+  notifications: `${STORAGE_PREFIX}notifications`,
+  weeklyPlan: `${STORAGE_PREFIX}weeklyPlan`,
+} as const;
+
+function isClient(): boolean {
+  return typeof window !== "undefined" && typeof localStorage !== "undefined";
+}
+
+function saveToStorage(key: string, value: unknown): void {
+  if (!isClient()) return;
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // quota exceeded or private mode — fine for a demo
+  }
+}
+
+function loadFromStorage<T>(key: string): T | null {
+  if (!isClient()) return null;
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw) return JSON.parse(raw) as T;
+  } catch {
+    // corrupted entry — ignore
+  }
+  return null;
+}
+
+// Sync module variables from localStorage (called on storage events from other tabs)
+export function syncFromStorage(): void {
+  const r = loadFromStorage<Reminder[]>(SK.reminders);
+  if (r) reminders = r;
+  const a = loadFromStorage<ActivityItem[]>(SK.activity);
+  if (a) activity = a;
+  const n = loadFromStorage<ProactiveNotification[]>(SK.notifications);
+  if (n) notifications = n;
+  const w = loadFromStorage<WeeklyPlan>(SK.weeklyPlan);
+  if (w) weeklyPlan = w;
+}
+
+// Clears persisted state (for testing / reset)
+export function clearPersistedState(): void {
+  if (!isClient()) return;
+  Object.values(SK).forEach((k) => {
+    try { localStorage.removeItem(k); } catch { /* ignore */ }
+  });
+}
+
+// Working copies — initialize from localStorage if available (cross-tab sharing),
+// otherwise fall back to mock data.
+const storedReminders = loadFromStorage<Reminder[]>(SK.reminders);
+export let reminders: Reminder[] = storedReminders ?? [...mockReminders];
+
+const storedActivity = loadFromStorage<ActivityItem[]>(SK.activity);
+export let activity: ActivityItem[] = storedActivity ?? [...mockActivity];
+
+const storedNotifications = loadFromStorage<ProactiveNotification[]>(SK.notifications);
+export let notifications: ProactiveNotification[] = storedNotifications ?? [...mockNotifications];
+
+const storedWeeklyPlan = loadFromStorage<WeeklyPlan>(SK.weeklyPlan);
+export let weeklyPlan: WeeklyPlan = storedWeeklyPlan ?? {
   ...mockWeeklyPlan,
   days: mockWeeklyPlan.days.map((d) => ({ ...d, items: [...d.items] })),
 };
+
+export function addActivityEntry(childId: string, kind: ReminderType | "note", label: string) {
+  const newActivity: ActivityItem = {
+    id: `act_${Math.random().toString(36).slice(2, 9)}`,
+    childId,
+    kind,
+    label,
+    occurredAt: new Date().toISOString(),
+  };
+  activity = [newActivity, ...activity];
+  saveToStorage(SK.activity, activity);
+}
+
+export function addNotification(message: string, type: ProactiveNotification["type"], priority: ProactiveNotification["priority"] = "medium") {
+  const newNotif: ProactiveNotification = {
+    id: `notif_${Math.random().toString(36).slice(2, 9)}`,
+    type,
+    message,
+    time: new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }),
+    priority,
+    dismissed: false,
+  };
+  notifications = [newNotif, ...notifications];
+  saveToStorage(SK.notifications, notifications);
+}
 
 export async function fetchParent(): Promise<Parent> {
   return delay(mockParent);
@@ -45,12 +156,51 @@ export async function fetchChildren(): Promise<Child[]> {
 
 // Mirrors GET /children/{id}/summary
 export async function fetchChildSummary(childId: string): Promise<ChildSummary> {
-  return delay(getMockSummary(childId));
+  // Dynamically compute summary counts based on current reminders
+  const childReminders = reminders.filter(r => r.childId === childId);
+  
+  const studyReminders = childReminders.filter(r => r.type === "study");
+  const studyCompleted = studyReminders.filter(r => r.status === "completed").length;
+  const studyTotal = studyReminders.length;
+
+  const mealReminders = childReminders.filter(r => r.type === "meal");
+  const mealCompleted = mealReminders.filter(r => r.status === "completed").length;
+  const mealTotal = mealReminders.length;
+
+  const supplementReminders = childReminders.filter(r => r.type === "supplement");
+  const supplementCompleted = supplementReminders.filter(r => r.status === "completed").length;
+  const supplementTotal = supplementReminders.length;
+
+  const nextAppt = childReminders.find(r => r.type === "appointment" && r.status === "pending");
+
+  const baseSummary = getMockSummary(childId);
+
+  return delay({
+    childId,
+    date: new Date().toISOString().slice(0, 10),
+    meals: {
+      logged: mealCompleted,
+      target: Math.max(mealTotal, baseSummary.meals.target),
+    },
+    supplements: {
+      taken: supplementCompleted,
+      scheduled: Math.max(supplementTotal, baseSummary.supplements.scheduled),
+    },
+    nextAppointment: nextAppt ? {
+      title: nextAppt.title,
+      datetime: nextAppt.dueAt,
+    } : null,
+    pendingAssessments: childReminders.filter(r => r.type === "assessment" && r.status === "pending").length,
+    study: {
+      completed: studyCompleted,
+      assigned: studyTotal,
+    },
+  });
 }
 
 // Mirrors GET /children/{id}/activity?range=
 export async function fetchActivity(childId: string): Promise<ActivityItem[]> {
-  return delay(mockActivity.filter((a) => a.childId === childId));
+  return delay(activity.filter((a) => a.childId === childId));
 }
 
 export async function fetchChildById(childId: string): Promise<Child | undefined> {
@@ -95,6 +245,8 @@ export async function fetchWeeklyPlan(): Promise<WeeklyPlan> {
 
 export async function updateWeeklyPlan(plan: WeeklyPlan): Promise<WeeklyPlan> {
   weeklyPlan = { ...plan, days: plan.days.map((d) => ({ ...d, items: [...d.items] })) };
+  saveToStorage(SK.weeklyPlan, weeklyPlan);
+  notify();
   return delay({ ...weeklyPlan, days: weeklyPlan.days.map((d) => ({ ...d, items: [...d.items] })) }, 200);
 }
 
@@ -111,6 +263,20 @@ export async function createReminder(
     status: "pending",
   };
   reminders = [newReminder, ...reminders];
+  saveToStorage(SK.reminders, reminders);
+  
+  // Automatically generate activity and notifications
+  let displayCategory = input.type.charAt(0).toUpperCase() + input.type.slice(1);
+  if (input.type === "study" && input.subject) {
+    displayCategory = `${input.subject} Homework`;
+  } else if (input.type === "supplement") {
+    displayCategory = "Medicine Reminder";
+  }
+  
+  addActivityEntry(input.childId, input.type, `Parent assigned ${displayCategory}.`);
+  addNotification(`Parent Assigned Task: ${input.title}`, "encouragement");
+
+  notify();
   return delay(newReminder, 250);
 }
 
@@ -118,14 +284,61 @@ export async function updateReminder(
   id: string,
   patch: Partial<Reminder>
 ): Promise<Reminder> {
+  const oldReminder = reminders.find(r => r.id === id);
+  
+  // Auto-set completedAt when marking completed
+  if (patch.status === "completed" && oldReminder?.status !== "completed") {
+    patch = { ...patch, completedAt: new Date().toISOString() };
+  }
+  
   reminders = reminders.map((r) => (r.id === id ? { ...r, ...patch } : r));
+  saveToStorage(SK.reminders, reminders);
   const updated = reminders.find((r) => r.id === id);
   if (!updated) throw new Error("Reminder not found");
+
+  // If status changed to completed, generate log & award stars
+  if (patch.status === "completed" && oldReminder?.status !== "completed") {
+    let displayCategory = updated.type.charAt(0).toUpperCase() + updated.type.slice(1);
+    if (updated.type === "study") {
+      displayCategory = "Study Assignment";
+    } else if (updated.type === "supplement") {
+      displayCategory = "Medicine";
+    } else if (updated.type === "meal") {
+      // e.g. "Breakfast" or "Lunch" from title or default to Meal
+      const titleLower = updated.title.toLowerCase();
+      if (titleLower.includes("breakfast")) displayCategory = "Breakfast";
+      else if (titleLower.includes("lunch")) displayCategory = "Lunch";
+      else if (titleLower.includes("dinner")) displayCategory = "Dinner";
+      else displayCategory = "Meal";
+    }
+    
+    addActivityEntry(updated.childId, updated.type, `Child completed ${displayCategory}.`);
+    addNotification(`Child Completed Task: ${updated.title}`, "encouragement");
+    // Award stars notification
+    addNotification(`Child Earned Stars!`, "encouragement", "high");
+  } else if (patch.status === "pending" && oldReminder?.status === "completed") {
+    addActivityEntry(updated.childId, updated.type, `Task marked incomplete: ${updated.title}`);
+  } else if (patch.title || patch.dueAt || patch.priority || patch.type) {
+    // Other edits (like due date, priority, etc)
+    addActivityEntry(updated.childId, updated.type, `Parent updated ${updated.title}.`);
+    addNotification(`Parent Updated Task: ${updated.title}`, "encouragement");
+  }
+
+  notify();
   return delay(updated, 200);
 }
 
 export async function deleteReminder(id: string): Promise<{ id: string }> {
+  const target = reminders.find(r => r.id === id);
   reminders = reminders.filter((r) => r.id !== id);
+  saveToStorage(SK.reminders, reminders);
+  
+  if (target) {
+    addActivityEntry(target.childId, target.type, `Parent deleted ${target.title}.`);
+    addNotification(`Parent Deleted Task: ${target.title}`, "encouragement");
+  }
+
+  notify();
   return delay({ id }, 200);
 }
 

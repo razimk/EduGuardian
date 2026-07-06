@@ -1,21 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { AppShell } from "@/components/AppShell";
 import { PageHeader } from "@/components/PageHeader";
 import { RequireRole } from "@/components/RequireRole";
 import { StudyIcon, CloseIcon, TrashIcon, EditIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import {
-  createReminder,
-  updateReminder,
-  deleteReminder,
   fetchChildren,
   fetchParent,
-  fetchReminders,
 } from "@/lib/mockApi";
 import { Reminder, ReminderRepeat, SUBJECTS, Subject } from "@/types";
+import { useTasks } from "@/hooks/useSharedStore";
 
 const REPEATS: { value: ReminderRepeat; label: string }[] = [
   { value: "none", label: "One time" },
@@ -24,10 +21,9 @@ const REPEATS: { value: ReminderRepeat; label: string }[] = [
 ];
 
 function AssignContent() {
-  const queryClient = useQueryClient();
   const { data: parent } = useQuery({ queryKey: ["parent"], queryFn: fetchParent });
   const { data: children } = useQuery({ queryKey: ["children"], queryFn: fetchChildren });
-  const { data: reminders } = useQuery({ queryKey: ["reminders"], queryFn: fetchReminders });
+  const { tasks: reminders, createTask, updateTask, deleteTask } = useTasks();
   const child = children?.[0];
 
   const [subject, setSubject] = useState<Subject>("Math");
@@ -49,37 +45,10 @@ function AssignContent() {
     : "18:00";
   const editRepeat = editTarget?.repeat ?? "none";
 
-  const createMutation = useMutation({
-    mutationFn: createReminder,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["reminders"] });
-      setConfirmed(true);
-      setTopic("");
-      setTimeout(() => setConfirmed(false), 2500);
-    },
-  });
-
-  const editMutation = useMutation({
-    mutationFn: ({ id, ...patch }: Partial<Reminder> & { id: string }) =>
-      updateReminder(id, patch),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["reminders"] });
-      setEditTarget(null);
-    },
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: deleteReminder,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["reminders"] });
-      setDeleteTarget(null);
-    },
-  });
-
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!child || !topic.trim()) return;
-    createMutation.mutate({
+    createTask({
       childId: child.id,
       title: `Study — ${subject}: ${topic.trim()}`,
       type: "study",
@@ -88,19 +57,25 @@ function AssignContent() {
       dueAt: new Date(`${date}T${time}:00.000Z`).toISOString(),
       repeat,
     });
+    setConfirmed(true);
+    setTopic("");
+    setTimeout(() => setConfirmed(false), 2500);
   }
 
   function handleEditSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!editTarget) return;
-    editMutation.mutate({
+    updateTask({
       id: editTarget.id,
-      subject: editSubject,
-      topic: editTopic,
-      title: `Study — ${editSubject}: ${editTopic.trim()}`,
-      dueAt: new Date(`${editDate}T${editTime}:00.000Z`).toISOString(),
-      repeat: editRepeat,
+      patch: {
+        subject: editSubject,
+        topic: editTopic,
+        title: `Study — ${editSubject}: ${editTopic.trim()}`,
+        dueAt: new Date(`${editDate}T${editTime}:00.000Z`).toISOString(),
+        repeat: editRepeat,
+      },
     });
+    setEditTarget(null);
   }
 
   const assignedStudy = (reminders ?? [])
@@ -210,10 +185,9 @@ function AssignContent() {
 
           <button
             type="submit"
-            disabled={createMutation.isPending}
-            className="focus-ring mt-2 w-full rounded-full bg-clay-500 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-clay-600 disabled:opacity-60"
+            className="focus-ring mt-2 w-full rounded-full bg-clay-500 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-clay-600"
           >
-            {createMutation.isPending ? "Assigning…" : "Assign to Riya"}
+            Assign to Riya
           </button>
           {confirmed && (
             <p className="text-center text-sm text-sage-700">Assigned — Riya will see it in her tasks.</p>
@@ -373,10 +347,9 @@ function AssignContent() {
                 </button>
                 <button
                   type="submit"
-                  disabled={editMutation.isPending}
-                  className="focus-ring flex-1 rounded-lg bg-clay-500 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-clay-600 disabled:opacity-60"
+                  className="focus-ring flex-1 rounded-lg bg-clay-500 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-clay-600"
                 >
-                  {editMutation.isPending ? "Saving…" : "Save changes"}
+                  Save changes
                 </button>
               </div>
             </form>
@@ -410,11 +383,10 @@ function AssignContent() {
                   Cancel
                 </button>
                 <button
-                  onClick={() => deleteMutation.mutate(deleteTarget.id)}
-                  disabled={deleteMutation.isPending}
-                  className="focus-ring flex-1 rounded-lg bg-clay-500 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-clay-600 disabled:opacity-60"
+                  onClick={() => { deleteTask(deleteTarget.id); setDeleteTarget(null); }}
+                  className="focus-ring flex-1 rounded-lg bg-clay-500 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-clay-600"
                 >
-                  {deleteMutation.isPending ? "Deleting…" : "Delete"}
+                  Delete
                 </button>
               </div>
             </div>

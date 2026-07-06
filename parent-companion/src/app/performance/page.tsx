@@ -8,11 +8,9 @@ import { SparkleIcon, StarIcon } from "@/components/icons";
 import {
   fetchParent,
   fetchChildren,
-  fetchChildSummary,
-  fetchReminders,
-  fetchActivity,
 } from "@/lib/mockApi";
 import { cn } from "@/lib/utils";
+import { useTasks, useChildProgress, useActivity } from "@/hooks/useSharedStore";
 
 type Mood = "celebration" | "happy" | "gentle" | "determined";
 
@@ -113,18 +111,9 @@ function PerformanceContent() {
   const child = children?.[0];
   const childName = child?.name ?? "your child";
 
-  const { data: summary } = useQuery({
-    queryKey: ["summary", child?.id],
-    queryFn: () => fetchChildSummary(child!.id),
-    enabled: !!child,
-  });
-
-  const { data: reminders } = useQuery({ queryKey: ["reminders"], queryFn: fetchReminders });
-  const { data: activity } = useQuery({
-    queryKey: ["activity", child?.id],
-    queryFn: () => fetchActivity(child!.id),
-    enabled: !!child,
-  });
+  const { summary } = useChildProgress();
+  const { tasks: reminders } = useTasks();
+  const { activity } = useActivity();
 
   const totalTasks = reminders?.length ?? 0;
   const completedTasks = reminders?.filter((r) => r.status === "completed").length ?? 0;
