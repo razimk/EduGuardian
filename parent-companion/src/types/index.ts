@@ -318,3 +318,16 @@ export interface CoachMessage {
   text: string;
   timestamp: string;
 }
+
+export interface ParentInsights {
+  trainingConsistency: number;
+  achievements: number;
+  overallProgress: number;
+  sleepAvg: number;
+  nutritionScore: number;
+  moodAvg: number;
+  coachRecommendations: string[];
+  areasNeedingImprovement: string[];
+  weeklyReport: string;
+  monthlyReport: string;
+}

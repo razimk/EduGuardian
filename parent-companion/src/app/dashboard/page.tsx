@@ -59,7 +59,7 @@ function CardsSkeleton() {
 
 function DashboardContent() {
   const { data: parent } = useQuery({ queryKey: ["parent"], queryFn: fetchParent });
-  const { data: children } = useQuery({ queryKey: ["children"], queryFn: fetchChildren });
+  const { data: children, error: childrenError } = useQuery({ queryKey: ["children"], queryFn: fetchChildren });
   const child = children?.[0];
 
   const { data: summary, isLoading: summaryLoading } = useQuery({
@@ -118,6 +118,31 @@ function DashboardContent() {
           </div>
         )}
       </div>
+
+      {/* API error */}
+      {childrenError && (
+        <div className="mb-8 rounded-card border border-clay-300 bg-clay-50/70 p-4 text-center shadow-soft">
+          <p className="text-sm text-clay-700">
+            Could not load children: {(childrenError as Error).message}
+          </p>
+        </div>
+      )}
+
+      {/* Empty state when no children */}
+      {children && children.length === 0 && (
+        <div className="mb-8 rounded-card border border-sand-300 bg-white/70 p-8 text-center shadow-soft">
+          <p className="font-display text-lg italic text-ink">No children added yet</p>
+          <p className="mt-2 text-sm text-stone-500">
+            Add your child to start tracking their progress.
+          </p>
+          <Link
+            href="/link-child"
+            className="focus-ring mt-4 inline-block rounded-full bg-sage-500 px-6 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-sage-600"
+          >
+            Add a child
+          </Link>
+        </div>
+      )}
 
       {/* Quick Actions */}
       <div className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-3">

@@ -195,8 +195,9 @@ export async function cocoRespond(query: string): Promise<CocoResponse> {
     if (specificPassion) {
       const data = await fetchPassionData(specificPassion.replace(" ", "_"));
       if (data) {
+        const quote = data.quote || "Keep going, you're doing great!";
         return {
-          text: `You're learning ${data.passion.name} ${data.passion.emoji}!\nLevel: ${data.progress.level}\nProgress: ${data.progress.progress}%\nDays practiced: ${data.progress.daysPracticed}\nCurrent streak: ${data.progress.currentStreak} days\n\nDaily quote: "${data.quote}"`,
+          text: `You're learning ${data.passion.name} ${data.passion.emoji}!\nLevel: ${data.progress.level}\nProgress: ${data.progress.progress}%\nDays practiced: ${data.progress.daysPracticed}\nCurrent streak: ${data.progress.currentStreak} days\n\nDaily quote: "${quote}"`,
           audioText: `You're learning ${data.passion.name}. You're at ${data.progress.level} level with ${data.progress.progress} percent progress. You've practiced ${data.progress.daysPracticed} days with a ${data.progress.currentStreak} day streak. Keep going!`,
         };
       }
