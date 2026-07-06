@@ -57,7 +57,7 @@ function SettingsContent() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-2xl">
+      <div>
         <div className="mb-8">
           <h1 className="font-display text-2xl italic text-ink">Settings</h1>
           <p className="mt-1 text-sm text-stone-500">Customise your experience.</p>
@@ -125,6 +125,48 @@ function SettingsContent() {
                 Save preferences
               </button>
               {saved && <span className="text-sm text-sage-600">Saved</span>}
+            </div>
+          </div>
+
+          {/* Help Center */}
+          <div className="rounded-2xl border border-sand-300 bg-white/70 p-6 shadow-soft">
+            <div className="flex items-center gap-3 mb-5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-coral-100 text-coral-600">
+                <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.6" />
+                  <path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.5-2 2-2 3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                  <circle cx="12" cy="17" r="0.8" fill="currentColor" />
+                </svg>
+              </span>
+              <h2 className="font-display text-lg italic text-ink">Help Center</h2>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <a
+                href="#"
+                onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                className="flex items-center justify-between rounded-xl border border-sand-300 bg-white px-4 py-3.5 transition-colors hover:bg-sand-50"
+              >
+                <div>
+                  <p className="text-sm font-medium text-ink">App Guide</p>
+                  <p className="text-xs text-stone-400">Learn how to use each feature.</p>
+                </div>
+                <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4 text-stone-400">
+                  <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </a>
+              <a
+                href="mailto:support@parentcompanion.app"
+                className="flex items-center justify-between rounded-xl border border-sand-300 bg-white px-4 py-3.5 transition-colors hover:bg-sand-50"
+              >
+                <div>
+                  <p className="text-sm font-medium text-ink">Contact Support</p>
+                  <p className="text-xs text-stone-400">Reach out to our team for help.</p>
+                </div>
+                <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4 text-stone-400">
+                  <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </a>
             </div>
           </div>
 
