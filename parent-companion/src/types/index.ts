@@ -1,23 +1,23 @@
 export type ReminderType =
-  | "meal"
-  | "supplement"
-  | "appointment"
-  | "assessment"
-  | "study"
-  | "water"
-  | "exercise"
-  | "sleep"
-  | "custom"
-  | "mission";
-export type ReminderRepeat = "none" | "daily" | "weekly";
-export type ReminderStatus = "pending" | "completed";
+  | 'meal'
+  | 'supplement'
+  | 'appointment'
+  | 'assessment'
+  | 'study'
+  | 'water'
+  | 'exercise'
+  | 'sleep'
+  | 'custom'
+  | 'mission';
+export type ReminderRepeat = 'none' | 'daily' | 'weekly';
+export type ReminderStatus = 'pending' | 'completed';
 
 export const SUBJECTS = [
-  "Math",
-  "Science",
-  "English",
-  "Social Studies",
-  "Computer Science",
+  'Math',
+  'Science',
+  'English',
+  'Social Studies',
+  'Computer Science',
 ] as const;
 export type Subject = (typeof SUBJECTS)[number];
 
@@ -32,7 +32,7 @@ export interface Reminder {
   notes?: string;
   subject?: Subject; // only set when type === "study"
   topic?: string; // only set when type === "study", e.g. "Fractions"
-  
+
   // Shared Task Model additions
   description?: string;
   category?: string;
@@ -40,7 +40,7 @@ export interface Reminder {
   assignedTo?: string;
   createdAt?: string;
   dueDate?: string;
-  priority?: "low" | "medium" | "high";
+  priority?: 'low' | 'medium' | 'high';
   completedAt?: string;
   starsReward?: number;
   progress?: number;
@@ -66,7 +66,7 @@ export interface Parent {
   age?: number;
 }
 
-export type Role = "parent" | "child";
+export type Role = 'parent' | 'child';
 
 export interface Session {
   role: Role;
@@ -129,7 +129,7 @@ export interface PracticePlan {
 
 export interface LearningResource {
   title: string;
-  type: "tutorial" | "article" | "video" | "tip";
+  type: 'tutorial' | 'article' | 'video' | 'tip';
   url?: string;
   content: string;
 }
@@ -144,7 +144,7 @@ export interface PassionDef {
 export interface PassionProgress {
   passionId: string;
   selectedAt: string;
-  level: "Beginner" | "Intermediate" | "Advanced";
+  level: 'Beginner' | 'Intermediate' | 'Advanced';
   progress: number;
   daysPracticed: number;
   completedLessons: number;
@@ -166,19 +166,19 @@ export interface PassionData {
 export interface ActivityItem {
   id: string;
   childId: string;
-  kind: ReminderType | "note";
+  kind: ReminderType | 'note';
   label: string;
   occurredAt: string;
 }
 
 export interface AIMessage {
   id: string;
-  role: "assistant" | "user";
+  role: 'assistant' | 'user';
   content: string;
   timestamp: string;
 }
 
-export type AIInsightType = "alert" | "tip" | "praise" | "suggestion";
+export type AIInsightType = 'alert' | 'tip' | 'praise' | 'suggestion';
 
 export interface AIInsight {
   id: string;
@@ -187,9 +187,19 @@ export interface AIInsight {
   description: string;
 }
 
-export type TaskStatus = "pending" | "completed";
-export type TaskPriority = "low" | "medium" | "high";
-export type TaskCategory = "meal" | "supplement" | "appointment" | "assessment" | "study" | "water" | "exercise" | "sleep" | "medicine" | "mission";
+export type TaskStatus = 'pending' | 'completed';
+export type TaskPriority = 'low' | 'medium' | 'high';
+export type TaskCategory =
+  | 'meal'
+  | 'supplement'
+  | 'appointment'
+  | 'assessment'
+  | 'study'
+  | 'water'
+  | 'exercise'
+  | 'sleep'
+  | 'medicine'
+  | 'mission';
 
 export interface Task {
   id: string;
@@ -209,14 +219,20 @@ export interface Task {
   // Study-specific
   subject?: Subject;
   topic?: string;
-  // Medicine-specific  
+  // Medicine-specific
   frequency?: string;
   timing?: string;
 }
 
 export interface NotificationEvent {
   id: string;
-  type: "task_assigned" | "task_updated" | "task_due_soon" | "task_overdue" | "child_completed" | "child_earned_stars";
+  type:
+    | 'task_assigned'
+    | 'task_updated'
+    | 'task_due_soon'
+    | 'task_overdue'
+    | 'child_completed'
+    | 'child_earned_stars';
   message: string;
   timestamp: string;
   read: boolean;
@@ -226,22 +242,33 @@ export interface NotificationEvent {
 // ─── Champion Journey Types ────────────────────────────────────────────
 
 export type Sport =
-  | "football"
-  | "running"
-  | "cricket"
-  | "basketball"
-  | "badminton"
-  | "swimming"
-  | "athletics"
-  | "volleyball"
-  | "martial_arts"
-  | "cycling"
-  | "gymnastics";
+  | 'football'
+  | 'running'
+  | 'cricket'
+  | 'basketball'
+  | 'badminton'
+  | 'swimming'
+  | 'athletics'
+  | 'volleyball'
+  | 'martial_arts'
+  | 'cycling'
+  | 'gymnastics';
 
-export type FitnessLevel = "sedentary" | "lightly_active" | "active" | "very_active";
-export type ExperienceLevel = "beginner" | "intermediate" | "advanced";
-export type TrainingTime = "morning" | "evening" | "weekends";
-export type AthleteLevel = "beginner" | "rookie" | "athlete" | "competitor" | "elite" | "champion" | "legend";
+export type FitnessLevel =
+  | 'sedentary'
+  | 'lightly_active'
+  | 'active'
+  | 'very_active';
+export type ExperienceLevel = 'beginner' | 'intermediate' | 'advanced';
+export type TrainingTime = 'morning' | 'evening' | 'weekends';
+export type AthleteLevel =
+  | 'beginner'
+  | 'rookie'
+  | 'athlete'
+  | 'competitor'
+  | 'elite'
+  | 'champion'
+  | 'legend';
 
 export interface AthleteProfile {
   age: number;
@@ -295,7 +322,13 @@ export interface DailyRoutineItem {
   time: string;
   label: string;
   emoji: string;
-  category: "morning" | "training" | "school" | "recovery" | "evening" | "night";
+  category:
+    | 'morning'
+    | 'training'
+    | 'school'
+    | 'recovery'
+    | 'evening'
+    | 'night';
 }
 
 export interface MealRecommendation {
@@ -318,8 +351,8 @@ export interface NutritionPlan {
 
 export interface SleepData {
   duration: number;
-  quality: "poor" | "fair" | "good" | "excellent";
-  status: "tracked" | "pending";
+  quality: 'poor' | 'fair' | 'good' | 'excellent';
+  status: 'tracked' | 'pending';
 }
 
 export interface LegendAthlete {
@@ -364,147 +397,20 @@ export interface Achievement {
 
 export interface CoachMessage {
   id: string;
-  role: "coach" | "athlete";
+  role: 'coach' | 'athlete';
   text: string;
   timestamp: string;
 }
 
-// ─── Living Coach Engine Types ─────────────────────────────────────────
-
-export type CoachPersonalityType = "friendly" | "champion" | "strict" | "teacher" | "motivational";
-
-export interface CoachMemory {
-  favoriteSport: string;
-  dreamGoal: string;
-  strength: string;
-  weakness: string;
-  preferredTrainingTime: string;
-  lastInjury: string;
-  currentFocus: string;
-  upcomingCompetition: string;
-  coachNotes: string;
-  currentMotivation: number;
-  lastConversationTopics: string[];
-  rememberedHealthIssues: string[];
-}
-
-export interface DailyBriefing {
-  date: string;
-  greeting: string;
-  yesterdaySummary: {
-    missionsCompleted: number;
-    missionsTotal: number;
-    recoveryScore: number;
-    sleepHours: number;
-  };
-  todayStrategy: string[];
-  competitionCountdown: number | null;
-  coachConfidence: number;
-  planAccepted: boolean;
-}
-
-export interface DecisionItem {
-  area: string;
-  decision: string;
-  status: "on_track" | "attention" | "critical";
-  confidence: number;
-  reason: string;
-}
-
-export interface CoachDecisions {
-  training: DecisionItem;
-  recovery: DecisionItem;
-  nutrition: DecisionItem;
-  hydration: DecisionItem;
-  mindset: DecisionItem;
-  competition: DecisionItem;
-}
-
-export interface PlanItem {
-  time: string;
-  label: string;
-  emoji: string;
-  duration: string;
-  priority: "high" | "medium" | "low";
-  reason: string;
-}
-
-export interface AdaptivePlan {
-  date: string;
-  title: string;
-  items: PlanItem[];
-}
-
-export interface WeeklyReview {
-  weekLabel: string;
-  training: number;
-  nutrition: number;
-  recovery: number;
-  consistency: number;
-  mindset: number;
+export interface ParentInsights {
+  trainingConsistency: number;
   achievements: number;
-  biggestImprovement: string;
-  needsAttention: string;
-  coachSummary: string;
-}
-
-export interface MonthlyReview {
-  monthLabel: string;
-  narrative: string;
-  improvements: string[];
-  declines: string[];
-  nextMonthFocus: string[];
-}
-
-export interface PerformancePrediction {
-  metric: string;
-  currentValue: string;
-  predictedValue: string;
-  estimatedWeeks: number;
-  confidence: number;
-}
-
-export interface GoalNode {
-  id: string;
-  title: string;
-  description: string;
-  type: "dream" | "national" | "state" | "district" | "current" | "daily";
-  emoji: string;
-  completed: boolean;
-  children?: GoalNode[];
-}
-
-export interface CoachInsight {
-  area: string;
-  insight: string;
-  suggestion: string;
-  risk: "low" | "medium" | "high";
-  confidence: number;
-  trend: "up" | "down" | "stable";
-}
-
-export interface TimelineEvent {
-  day: string;
-  emoji: string;
-  description: string;
-  type: "positive" | "negative" | "neutral";
-}
-
-export interface ProactiveNotification {
-  id: string;
-  type: "hydrate" | "stretch" | "competition" | "sleep" | "protein" | "encouragement";
-  message: string;
-  time: string;
-  priority: "high" | "medium" | "low";
-  dismissed: boolean;
-}
-
-export interface SmartMission {
-  id: string;
-  title: string;
-  description: string;
-  emoji: string;
-  xp: number;
-  reason: string;
-  duration: string;
+  overallProgress: number;
+  sleepAvg: number;
+  nutritionScore: number;
+  moodAvg: number;
+  coachRecommendations: string[];
+  areasNeedingImprovement: string[];
+  weeklyReport: string;
+  monthlyReport: string;
 }

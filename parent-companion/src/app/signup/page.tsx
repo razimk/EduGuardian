@@ -3,16 +3,29 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useSession } from "@/lib/session";
+import { registerUser } from "@/lib/mockApi";
 
 export default function SignupPage() {
   const router = useRouter();
+  const { setSession } = useSession();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    // Frontend-only demo: no real account creation, just routes to the dashboard.
+    setError(null);
+    setSubmitting(true);
+    const result = await registerUser(email, password, name);
+    setSubmitting(false);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    setSession({ role: "parent", parentId: result.parentId });
     router.push("/dashboard");
   }
 
@@ -76,11 +89,17 @@ export default function SignupPage() {
               className="focus-ring w-full rounded-lg border border-sand-300 bg-white px-3.5 py-2.5 text-sm text-ink outline-none placeholder:text-stone-400"
             />
           </div>
+
+          {error && (
+            <p className="mb-4 text-xs text-clay-600" role="alert">{error}</p>
+          )}
+
           <button
             type="submit"
-            className="focus-ring w-full rounded-full bg-sage-500 py-2.5 text-sm font-medium text-paper shadow-clay-btn transition-all hover:bg-sage-600 hover:shadow-clay-lg active:shadow-clay-inset"
+            disabled={submitting}
+            className="focus-ring w-full rounded-full bg-sage-500 py-2.5 text-sm font-medium text-paper shadow-clay-btn transition-all hover:bg-sage-600 hover:shadow-clay-lg active:shadow-clay-inset disabled:opacity-60"
           >
-            Create account
+            {submitting ? "Creating account…" : "Create account"}
           </button>
         </form>
 

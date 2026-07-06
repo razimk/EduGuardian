@@ -1,0 +1,289 @@
+generator client {
+  provider        = "prisma-client-js"
+  binaryTargets   = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  phone     String?
+  age       Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  children Child[]
+}
+
+model Child {
+  id                 String   @id @default(uuid())
+  externalGenexcelId String?
+  name               String
+  avatarInitials     String?
+  pin                String?
+  age                String?
+  grade              String?
+  parentId           String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  parent         User              @relation(fields: [parentId], references: [id])
+  reminders      Reminder[]
+  activityLogs   ActivityLog[]
+  studyPlans     StudyPlan[]
+  childPassions  ChildPassion[]
+  athleteProfile AthleteProfile?
+  dailyMissions  DailyMission[]
+  sleepRecords   SleepRecord[]
+  competitions   Competition[]
+  achievements   ChildAchievement[]
+  coachMessages  CoachMessage[]
+  routineItems   DailyRoutineItem[]
+  nutritionPlan  NutritionPlan?
+  statSnapshots  StatSnapshot[]
+}
+
+model DailyRoutineItem {
+  id       String @id @default(uuid())
+  childId  String
+  time     String
+  label    String
+  emoji    String
+  category String // morning, training, school, recovery, evening, night
+  sortOrder Int  @default(0)
+
+  child Child @relation(fields: [childId], references: [id])
+}
+
+model NutritionPlan {
+  id                 String @id @default(uuid())
+  childId            String @unique
+  breakfast          Json
+  lunch              Json
+  dinner             Json
+  snacks             Json
+  hydration          String[]
+  preWorkout         String[]
+  postWorkout        String[]
+  healthyAlternatives String[]
+
+  child Child @relation(fields: [childId], references: [id])
+}
+
+model LegendAthlete {
+  id              String   @id
+  name            String
+  sport           String
+  emoji           String
+  biography       String
+  dailyRoutine    String
+  diet            String
+  training        String
+  sleepAndRecovery String
+  challenges      String[]
+  failures        String[]
+  achievements    String[]
+  mindset         String[]
+  lessons         String[]
+}
+
+model StatSnapshot {
+  id                  String   @id @default(uuid())
+  childId             String
+  week                Int      @default(0) // week number since start
+  strength            Int      @default(0)
+  speed               Int      @default(0)
+  endurance           Int      @default(0)
+  flexibility         Int      @default(0)
+  agility             Int      @default(0)
+  balance             Int      @default(0)
+  reactionTime        Int      @default(0)
+  sleep               Int      @default(0)
+  hydration           Int      @default(0)
+  trainingConsistency Int      @default(0)
+  mood                Int      @default(0)
+  overallScore        Int      @default(0)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  child Child @relation(fields: [childId], references: [id])
+}
+
+model Reminder {
+  id       String   @id @default(uuid())
+  childId  String
+  title    String
+  type     String   // meal, supplement, appointment, assessment, study, water, exercise, sleep
+  dueAt    DateTime
+  repeat   String   @default("none") // none, daily, weekly
+  status   String   @default("pending") // pending, completed
+  notes    String?
+  subject  String?  // only for study type
+  topic    String?  // only for study type
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  child Child @relation(fields: [childId], references: [id])
+}
+
+model ActivityLog {
+  id         String   @id @default(uuid())
+  childId    String
+  kind       String   // meal, supplement, appointment, assessment, study, water, exercise, sleep, note
+  label      String
+  occurredAt DateTime
+  createdAt  DateTime @default(now())
+
+  child Child @relation(fields: [childId], references: [id])
+}
+
+model StudyPlan {
+  id        String   @id @default(uuid())
+  childId   String
+  weekLabel String   // e.g. "Jun 29 – Jul 5"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  child Child           @relation(fields: [childId], references: [id])
+  items StudyPlanItem[]
+}
+
+model StudyPlanItem {
+  id        String @id @default(uuid())
+  planId    String
+  day       String // Monday, Tuesday, etc.
+  subject   String
+  topic     String
+
+  plan StudyPlan @relation(fields: [planId], references: [id])
+}
+
+model Passion {
+  id       String @id @default(uuid())
+  name     String
+  emoji    String
+  category String // games, athletics, arts, stem
+
+  childPassions ChildPassion[]
+}
+
+model ChildPassion {
+  id              String   @id @default(uuid())
+  childId         String
+  passionId       String
+  selectedAt      DateTime @default(now())
+  level           String   @default("Beginner") // Beginner, Intermediate, Advanced
+  progress        Int      @default(0)
+  daysPracticed   Int      @default(0)
+  completedLessons Int     @default(0)
+  currentStreak   Int      @default(0)
+  currentStageIndex Int    @default(0)
+  practicePlan    Json?    // warmUp, skillPractice, physicalExercise, coolDown
+
+  child   Child   @relation(fields: [childId], references: [id])
+  passion Passion @relation(fields: [passionId], references: [id])
+}
+
+model AthleteProfile {
+  id                   String   @id @default(uuid())
+  childId              String   @unique
+  age                  Int
+  gender               String
+  height               Float
+  weight               Float
+  schoolGrade          String
+  fitnessLevel         String   // sedentary, lightly_active, active, very_active
+  primarySport         String
+  secondarySport       String?
+  experienceLevel      String   // beginner, intermediate, advanced
+  trainingDaysPerWeek  Int
+  goals                String[] // stored as JSON array of strings
+  dreamAthlete         String?
+  previousInjuries     String?
+  medicalRestrictions  String?
+  availableEquipment   String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  child Child @relation(fields: [childId], references: [id])
+}
+
+model DailyMission {
+  id          String   @id @default(uuid())
+  childId     String
+  title       String
+  description String?
+  xp          Int      @default(0)
+  coins       Int      @default(0)
+  progress    Float    @default(0)
+  target      Float    @default(1)
+  completed   Boolean  @default(false)
+  emoji       String?
+  date        DateTime @default(now())
+
+  child Child @relation(fields: [childId], references: [id])
+}
+
+model SleepRecord {
+  id       String   @id @default(uuid())
+  childId  String
+  date     DateTime
+  duration Float    // hours
+  quality  String   // poor, fair, good, excellent
+  status   String   @default("tracked") // tracked, pending
+
+  child Child @relation(fields: [childId], references: [id])
+}
+
+model Competition {
+  id              String   @id @default(uuid())
+  childId         String
+  name            String
+  date            DateTime
+  preparationChecklist String[]
+  trainingSuggestions   String[]
+  nutritionSuggestions  String[]
+  recoveryPlan          String[]
+  mentalPreparation     String[]
+  completed       Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  child Child @relation(fields: [childId], references: [id])
+}
+
+model Achievement {
+  id          String @id @default(uuid())
+  title       String
+  description String
+  emoji       String
+  xp          Int
+
+  childAchievements ChildAchievement[]
+}
+
+model ChildAchievement {
+  id            String   @id @default(uuid())
+  childId       String
+  achievementId String
+  unlockedAt    DateTime @default(now())
+
+  child       Child       @relation(fields: [childId], references: [id])
+  achievement Achievement  @relation(fields: [achievementId], references: [id])
+}
+
+model CoachMessage {
+  id        String   @id @default(uuid())
+  childId   String
+  role      String   // coach, athlete
+  text      String
+  timestamp DateTime @default(now())
+
+  child Child @relation(fields: [childId], references: [id])
+}

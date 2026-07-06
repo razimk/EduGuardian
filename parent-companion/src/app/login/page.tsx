@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
@@ -216,18 +217,17 @@ export default function LoginPage() {
                   />
                 </div>
                 <div className="mb-2">
-                  <label htmlFor="pin" className="mb-1.5 block text-xs font-medium text-stone-500">
-                    4-digit PIN
-                  </label>
-                  <input
-                    id="pin"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    maxLength={4}
-                    required
-                    value={pin}
-                    onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
-                    placeholder="••••"
+                    <label htmlFor="pin" className="mb-1.5 block text-xs font-medium text-stone-500">
+                      PIN
+                    </label>
+                    <input
+                      id="pin"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      required
+                      value={pin}
+                      onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
+                      placeholder="••••••"
                     className="focus-ring w-full rounded-lg border border-sand-300 bg-white px-3.5 py-2.5 text-center text-lg tracking-[0.5em] text-ink outline-none placeholder:text-stone-400"
                   />
                 </div>
@@ -252,6 +252,13 @@ export default function LoginPage() {
               </p>
             </>
           )}
+
+          <p className="mt-8 text-center text-xs text-stone-400">
+            Don&apos;t have an account?{" "}
+            <Link href="/signup" className="font-medium text-sage-600 underline underline-offset-2 hover:text-sage-700">
+              Sign up
+            </Link>
+          </p>
         </div>
       </div>
     </div>
