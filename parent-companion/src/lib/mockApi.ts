@@ -438,83 +438,12 @@ export async function sendCoachMessage(
     };
     return delay(msg, 500);
   }
-  export async function sendCoachMessage(
-    sport: Sport,
-    text: string,
-    history?: { role: "coach" | "athlete"; text: string }[]
-  ): Promise<CoachMessage> {
-    try {
-      const [
-        children,
-        profile,
-        stats,
-        missions,
-        routine,
-        nutrition,
-        sleep,
-        achievements,
-        improvements,
-        insights,
-      ] = await Promise.all([
-        fetchChildren(),
-        fetchAthleteProfile(),
-        fetchAthleteStats(),
-        fetchDailyMissions(),
-        fetchDailyRoutine(),
-        fetchNutritionPlan(),
-        fetchSleepData(),
-        fetchAchievements(),
-        fetchWeeklyImprovements(),
-        fetchParentInsights(),
-      ]);
+}
 
-      const childName = children[0]?.name || "Champion";
+export async function fetchWeeklyImprovements(): Promise<typeof mockWeeklyImprovements> {
+  return delay([...mockWeeklyImprovements]);
+}
 
-      const { headCoachService } = await import("@/lib/services/agents/headCoach.service");
-      const { memoryService } = await import("@/lib/services/agents/memory.service");
-
-      const context = memoryService.createContext({
-        childName,
-        sport,
-        query: text,
-        history: history || [],
-        profile: profile || {},
-        stats: stats || {},
-        missions: missions || [],
-        routine: routine || [],
-        nutrition: nutrition || null,
-        sleep: sleep || null,
-        achievements: achievements || [],
-        improvements: improvements || [],
-        insights: insights || null,
-      });
-
-      const result = await headCoachService.processQuery(context);
-      const response = result.text;
-
-      const msg: CoachMessage = {
-        id: `coach_${Math.random().toString(36).slice(2, 9)}`,
-        role: "coach",
-        text: response,
-        timestamp: new Date().toISOString(),
-      };
-      return delay(msg, 500);
-    } catch (err) {
-      console.error("Coach LLM error:", err);
-      const msg: CoachMessage = {
-        id: `coach_${Math.random().toString(36).slice(2, 9)}`,
-        role: "coach",
-        text: "Sorry champion, my coaching brain stumbled! Can you ask that again? 💪",
-        timestamp: new Date().toISOString(),
-      };
-      return delay(msg, 500);
-    }
-  }
-
-  export async function fetchWeeklyImprovements(): Promise<typeof mockWeeklyImprovements> {
-    return delay([...mockWeeklyImprovements]);
-  }
-
-  export async function fetchParentInsights(): Promise<typeof mockParentInsights> {
-    return delay({ ...mockParentInsights });
-  }
+export async function fetchParentInsights(): Promise<typeof mockParentInsights> {
+  return delay({ ...mockParentInsights });
+}
