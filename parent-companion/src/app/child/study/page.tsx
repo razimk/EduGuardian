@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useSession } from "@/lib/session";
 import { motion } from "framer-motion";
 import { fetchChildById, fetchReminders, updateReminder, sendNotification, logActivity } from "@/lib/mockApi";
@@ -17,6 +18,7 @@ import { GreetingHeader } from "@/components/child/GreetingHeader";
 import { TutorIllustration } from "@/components/child/illustrations";
 import { WeeklyPlanSection } from "@/components/child/WeeklyPlanSection";
 import { useTasks } from "@/hooks/useSharedStore";
+import { useTasks } from "@/hooks/useSharedStore";
 
 function StudyContent() {
   const { session } = useSession();
@@ -28,6 +30,7 @@ function StudyContent() {
     enabled: !!childId,
   });
 
+  const { tasks: reminders, isLoading, updateTask } = useTasks();
   const { tasks: reminders, isLoading, updateTask } = useTasks();
 
   function handleComplete(r: Reminder) {

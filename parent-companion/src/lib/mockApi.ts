@@ -60,6 +60,31 @@ export function addNotification(message: string, type: ProactiveNotification["ty
   saveToStorage(SK.notifications, notifications);
 }
 
+export function addActivityEntry(childId: string, kind: ReminderType | "note", label: string) {
+  const newActivity: ActivityItem = {
+    id: `act_${Math.random().toString(36).slice(2, 9)}`,
+    childId,
+    kind,
+    label,
+    occurredAt: new Date().toISOString(),
+  };
+  activity = [newActivity, ...activity];
+  saveToStorage(SK.activity, activity);
+}
+
+export function addNotification(message: string, type: ProactiveNotification["type"], priority: ProactiveNotification["priority"] = "medium") {
+  const newNotif: ProactiveNotification = {
+    id: `notif_${Math.random().toString(36).slice(2, 9)}`,
+    type,
+    message,
+    time: new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }),
+    priority,
+    dismissed: false,
+  };
+  notifications = [newNotif, ...notifications];
+  saveToStorage(SK.notifications, notifications);
+}
+
 export async function fetchParent(): Promise<Parent> {
   return delay(mockParent);
 }
@@ -173,6 +198,8 @@ export async function updateWeeklyPlan(plan: WeeklyPlan): Promise<WeeklyPlan> {
   weeklyPlan = { ...plan, days: plan.days.map((d) => ({ ...d, items: [...d.items] })) };
   saveToStorage(SK.weeklyPlan, weeklyPlan);
   notify();
+  saveToStorage(SK.weeklyPlan, weeklyPlan);
+  notify();
   return delay({ ...weeklyPlan, days: weeklyPlan.days.map((d) => ({ ...d, items: [...d.items] })) }, 200);
 }
 
@@ -219,6 +246,7 @@ export async function updateReminder(
 
   reminders = reminders.map((r) => (r.id === id ? { ...r, ...patch } : r));
   saveToStorage(SK.reminders, reminders);
+  saveToStorage(SK.reminders, reminders);
   const updated = reminders.find((r) => r.id === id);
   if (!updated) throw new Error("Reminder not found");
 
@@ -255,6 +283,7 @@ export async function updateReminder(
 }
 
 export async function deleteReminder(id: string): Promise<{ id: string }> {
+  const target = reminders.find(r => r.id === id);
   const target = reminders.find(r => r.id === id);
   reminders = reminders.filter((r) => r.id !== id);
   saveToStorage(SK.reminders, reminders);
@@ -409,12 +438,83 @@ export async function sendCoachMessage(
     };
     return delay(msg, 500);
   }
-}
+  export async function sendCoachMessage(
+    sport: Sport,
+    text: string,
+    history?: { role: "coach" | "athlete"; text: string }[]
+  ): Promise<CoachMessage> {
+    try {
+      const [
+        children,
+        profile,
+        stats,
+        missions,
+        routine,
+        nutrition,
+        sleep,
+        achievements,
+        improvements,
+        insights,
+      ] = await Promise.all([
+        fetchChildren(),
+        fetchAthleteProfile(),
+        fetchAthleteStats(),
+        fetchDailyMissions(),
+        fetchDailyRoutine(),
+        fetchNutritionPlan(),
+        fetchSleepData(),
+        fetchAchievements(),
+        fetchWeeklyImprovements(),
+        fetchParentInsights(),
+      ]);
 
-export async function fetchWeeklyImprovements(): Promise<typeof mockWeeklyImprovements> {
-  return delay([...mockWeeklyImprovements]);
-}
+      const childName = children[0]?.name || "Champion";
 
-export async function fetchParentInsights(): Promise<typeof mockParentInsights> {
-  return delay({ ...mockParentInsights });
-}
+      const { headCoachService } = await import("@/lib/services/agents/headCoach.service");
+      const { memoryService } = await import("@/lib/services/agents/memory.service");
+
+      const context = memoryService.createContext({
+        childName,
+        sport,
+        query: text,
+        history: history || [],
+        profile: profile || {},
+        stats: stats || {},
+        missions: missions || [],
+        routine: routine || [],
+        nutrition: nutrition || null,
+        sleep: sleep || null,
+        achievements: achievements || [],
+        improvements: improvements || [],
+        insights: insights || null,
+      });
+
+      const result = await headCoachService.processQuery(context);
+      const response = result.text;
+
+      const msg: CoachMessage = {
+        id: `coach_${Math.random().toString(36).slice(2, 9)}`,
+        role: "coach",
+        text: response,
+        timestamp: new Date().toISOString(),
+      };
+      return delay(msg, 500);
+    } catch (err) {
+      console.error("Coach LLM error:", err);
+      const msg: CoachMessage = {
+        id: `coach_${Math.random().toString(36).slice(2, 9)}`,
+        role: "coach",
+        text: "Sorry champion, my coaching brain stumbled! Can you ask that again? 💪",
+        timestamp: new Date().toISOString(),
+      };
+      return delay(msg, 500);
+    }
+  }
+
+  export async function fetchWeeklyImprovements(): Promise<typeof mockWeeklyImprovements> {
+    return delay([...mockWeeklyImprovements]);
+  }
+
+  export async function fetchParentInsights(): Promise<typeof mockParentInsights> {
+    return delay({ ...mockParentInsights });
+  }
