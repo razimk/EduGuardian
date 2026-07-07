@@ -1,5 +1,22 @@
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
 
+// In-process pub/sub for cross-component sync
+type Listener = () => void;
+const listeners = new Set<Listener>();
+
+export function subscribe(cb: Listener): () => void {
+  listeners.add(cb);
+  return () => listeners.delete(cb);
+}
+
+export function notify(): void {
+  listeners.forEach((cb) => cb());
+}
+
+export function syncFromStorage(): void {
+  // placeholder: could re-read localStorage caches here
+}
+
 function getToken(): string | null {
   try {
     return sessionStorage.getItem("parent-companion:token");
